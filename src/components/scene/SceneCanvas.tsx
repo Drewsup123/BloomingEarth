@@ -2,8 +2,11 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useWebGLSupport } from '../../hooks/useWebGLSupport'
+import { withBase } from '../../lib/withBase'
 import { subscribeScrollScene } from './scrollProgress'
 import './SceneCanvas.css'
+
+const HERO_POSTER_URL = withBase('/images/hero-poster.jpg')
 
 const LiveCanvas = lazy(() =>
   import('./LiveCanvas').then((mod) => ({ default: mod.LiveCanvas })),
@@ -51,7 +54,7 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
         aria-hidden="true"
       >
         <img
-          src="/images/hero-poster.jpg"
+          src={HERO_POSTER_URL}
           alt=""
           className="scene-canvas__poster"
         />
@@ -69,7 +72,7 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
       <Suspense
         fallback={
           <img
-            src="/images/hero-poster.jpg"
+            src={HERO_POSTER_URL}
             alt=""
             className="scene-canvas__poster scene-canvas__poster--loading"
           />

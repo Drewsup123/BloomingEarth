@@ -1,3 +1,5 @@
+import { withBase } from '../../lib/withBase'
+
 /**
  * Cannabis bud model configuration.
  *
@@ -7,13 +9,14 @@
  *
  * Both require `EXT_texture_webp` + `KHR_draco_mesh_compression`.
  * Draco WASM/JS decoders are vendored at `public/draco/` (copied from three.js).
+ * Paths use `withBase` so they resolve under GitHub Pages `/BloomingEarth/`.
  */
 
 /** Local Draco glTF decoder path (no CDN). Trailing slash required. */
-export const DRACO_DECODER_PATH = '/draco/'
+export const DRACO_DECODER_PATH = withBase('/draco/')
 
-export const BUD_DESKTOP_URL = '/models/bud-desktop.glb'
-export const BUD_MOBILE_URL = '/models/bud-mobile.glb'
+export const BUD_DESKTOP_URL = withBase('/models/bud-desktop.glb')
+export const BUD_MOBILE_URL = withBase('/models/bud-mobile.glb')
 
 /** Prefer mobile GLB below this CSS width (or coarse pointer). */
 export const MOBILE_MODEL_MAX_WIDTH = 768

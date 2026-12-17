@@ -20,6 +20,23 @@ npm run dev
 
 Open the local URL printed by Vite (usually `http://localhost:5173`).
 
+## GitHub Pages demo
+
+Live demo (after the deploy workflow runs on `main`):
+[https://drewsup123.github.io/BloomingEarth/](https://drewsup123.github.io/BloomingEarth/)
+
+**One-time repo setting:** Settings → Pages → Source: **GitHub Actions**.
+
+The workflow (`.github/workflows/deploy-pages.yml`) builds with `VITE_BASE_PATH=/BloomingEarth/` so asset and router paths work under the `/BloomingEarth/` subpath. Local `npm run build` / `npm run dev` keep `base` at `/`.
+
+To preview a Pages-style build locally:
+
+```bash
+VITE_BASE_PATH=/BloomingEarth/ npm run build
+VITE_BASE_PATH=/BloomingEarth/ npm run preview
+# open http://localhost:4173/BloomingEarth/
+```
+
 ### Scripts
 
 | Command           | Description                    |
@@ -48,7 +65,7 @@ Production photogrammetry GLBs ship in `public/models/`:
 - `bud-desktop.glb` (~4.9 MB, Draco + 2048 WebP maps)
 - `bud-mobile.glb` (~1.3 MB, Draco + 1024 WebP maps)
 
-`src/components/scene/modelConfig.ts` selects desktop vs mobile (`< 768px` or coarse pointer). Draco WASM/JS decoders are vendored at `public/draco/` and wired through `useGLTF(url, '/draco/')` so decoding does not depend on a CDN.
+`src/components/scene/modelConfig.ts` selects desktop vs mobile (`< 768px` or coarse pointer). Draco WASM/JS decoders are vendored at `public/draco/` and wired through `useGLTF` with a `withBase('/draco/')` path so decoding works under subpath deploys and does not depend on a CDN.
 
 The procedural bud in `ProceduralBud.tsx` is only a Suspense / load-error fallback.
 
