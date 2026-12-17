@@ -2,18 +2,19 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /**
- * Capitate-stalked trichome: slender tapered stalk + smooth bulbous resin head.
- * Merged into one BufferGeometry for a single InstancedMesh draw call.
+ * Tiny capitate-stalked trichome: slender stalk + delicate bulbous resin head.
+ * Unit height ≈ 1; instances shrink ~55–60% vs the prior oversized map-pin pass.
  */
 export function createTrichomeGeometry(): THREE.BufferGeometry {
-  const stalk = new THREE.CylinderGeometry(0.02, 0.042, 0.48, 6, 1, false)
-  stalk.translate(0, 0.24, 0)
+  // Thinner stalk relative to prior geometry (~58% smaller overall proportions)
+  const stalk = new THREE.CylinderGeometry(0.012, 0.022, 0.5, 5, 1, false)
+  stalk.translate(0, 0.25, 0)
 
-  const head = new THREE.SphereGeometry(0.2, 8, 6)
-  head.translate(0, 0.62, 0)
+  const head = new THREE.SphereGeometry(0.085, 7, 5)
+  head.translate(0, 0.58, 0)
 
-  const neck = new THREE.SphereGeometry(0.06, 6, 4)
-  neck.translate(0, 0.48, 0)
+  const neck = new THREE.SphereGeometry(0.028, 5, 4)
+  neck.translate(0, 0.5, 0)
 
   const merged = mergeGeometries([stalk, neck, head], false)
   stalk.dispose()
@@ -21,8 +22,7 @@ export function createTrichomeGeometry(): THREE.BufferGeometry {
   head.dispose()
 
   if (!merged) {
-    // Fallback — should not happen
-    return new THREE.SphereGeometry(0.2, 8, 6)
+    return new THREE.SphereGeometry(0.085, 7, 5)
   }
 
   merged.computeVertexNormals()

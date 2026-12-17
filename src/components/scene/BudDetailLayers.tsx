@@ -49,7 +49,7 @@ function orientFromNormal(
   _curl
     .copy(_lift)
     .addScaledVector(tangent, curlAmount)
-    .addScaledVector(radial, tilt * 0.35)
+    .addScaledVector(radial, tilt * 0.28)
     .normalize()
 
   _quat.setFromUnitVectors(_yAxis, _curl)
@@ -77,29 +77,31 @@ export function BudDetailLayers({
     const hairGeom = createPistilHairGeometry()
     const trichomeGeom = createTrichomeGeometry()
     const hairMat = new THREE.MeshStandardMaterial({
-      color: '#e08a38',
-      roughness: 0.78,
-      metalness: 0.04,
-      envMapIntensity: 0.55,
+      color: '#9e5624',
+      roughness: 0.84,
+      metalness: 0.02,
+      envMapIntensity: 0.4,
       side: THREE.DoubleSide,
       vertexColors: false,
     })
+    // Glassy translucent frost — muted body blends with the bud; only rims sparkle.
     const trichomeMat = new THREE.MeshPhysicalMaterial({
-      color: '#f2f0e4',
-      roughness: 0.2,
-      metalness: 0.0,
+      color: '#9aab90',
+      transparent: true,
+      opacity: 0.44,
+      depthWrite: false,
+      roughness: 0.06,
+      metalness: 0.12,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
+      clearcoatRoughness: 0.04,
       ior: 1.5,
-      // Keep crystals readable when Environment is disabled on mobile.
-      envMapIntensity: 2.8,
-      specularIntensity: 1.35,
-      reflectivity: 0.7,
-      sheen: 0.4,
-      sheenColor: new THREE.Color('#f5f2e6'),
-      sheenRoughness: 0.28,
-      emissive: new THREE.Color('#d8dcc8'),
-      emissiveIntensity: 0.12,
+      envMapIntensity: 3.8,
+      specularIntensity: 1.2,
+      reflectivity: 0.75,
+      sheen: 0.15,
+      sheenColor: new THREE.Color('#c8d4bc'),
+      sheenRoughness: 0.3,
+      side: THREE.DoubleSide,
     })
 
     const hairMesh = new THREE.InstancedMesh(hairGeom, hairMat, hairCount)
@@ -107,12 +109,14 @@ export function BudDetailLayers({
     hairMesh.castShadow = false
     hairMesh.receiveShadow = false
     hairMesh.frustumCulled = false
+    hairMesh.renderOrder = 1
 
     const trichomeMesh = new THREE.InstancedMesh(trichomeGeom, trichomeMat, trichomeCount)
     trichomeMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage)
     trichomeMesh.castShadow = false
     trichomeMesh.receiveShadow = false
     trichomeMesh.frustumCulled = false
+    trichomeMesh.renderOrder = 2
 
     const pistilPalette = hexColors(PISTIL_COLORS)
     const trichomePalette = hexColors(TRICHOME_COLORS)
@@ -123,15 +127,15 @@ export function BudDetailLayers({
     const hairColors = new Float32Array(hairCount * 3)
     for (let i = 0; i < hairCount; i++) {
       const sample = hairSamples[i % hairSamples.length]
-      // Fine protruding strands — silhouette-breaking organic tufts.
-      const height = rngRange(hairRng, 0.18, 0.36)
-      const lean = rngRange(hairRng, 0.4, 0.95)
-      const twist = rngRange(hairRng, -1.8, 1.8)
-      const curl = rngRange(hairRng, 0.75, 1.45)
+      // Soft muted accents — mostly follow the surface normal for smooth arcs
+      const height = rngRange(hairRng, 0.13, 0.25)
+      const lean = rngRange(hairRng, 0.12, 0.4)
+      const twist = rngRange(hairRng, -0.45, 0.45)
+      const curl = rngRange(hairRng, 0.12, 0.4)
 
-      _dummy.position.copy(sample.position).addScaledVector(sample.normal, 0.01)
+      _dummy.position.copy(sample.position).addScaledVector(sample.normal, 0.006)
       _dummy.quaternion.copy(orientFromNormal(sample.normal, lean, twist, curl))
-      const thick = rngRange(hairRng, 0.48, 0.78)
+      const thick = rngRange(hairRng, 0.28, 0.44)
       _dummy.scale.set(thick, height, thick)
       _dummy.updateMatrix()
       hairMesh.setMatrixAt(i, _dummy.matrix)
@@ -139,7 +143,11 @@ export function BudDetailLayers({
       const c = pistilPalette[i % pistilPalette.length]
       _color
         .copy(c)
-        .offsetHSL(rngRange(hairRng, -0.03, 0.04), rngRange(hairRng, -0.08, 0.05), rngRange(hairRng, -0.08, 0.08))
+        .offsetHSL(
+          rngRange(hairRng, -0.02, 0.025),
+          rngRange(hairRng, -0.06, 0.04),
+          rngRange(hairRng, -0.06, 0.05),
+        )
       _color.toArray(hairColors, i * 3)
     }
     hairMesh.instanceMatrix.needsUpdate = true
@@ -157,15 +165,15 @@ export function BudDetailLayers({
     const trichomeColors = new Float32Array(trichomeCount * 3)
     for (let i = 0; i < trichomeCount; i++) {
       const sample = crystalSamples[i % crystalSamples.length]
-      // Frost heads readable in Craft macro; dense enough for a frosted hero rim.
-      const tall = rngRange(crystalRng, 0.042, 0.075)
-      const tilt = rngRange(crystalRng, 0.08, 0.48)
+      // Tiny glassy heads — specular glint only; body stays subtle against calyxes
+      const tall = rngRange(crystalRng, 0.01, 0.02)
+      const tilt = rngRange(crystalRng, 0.04, 0.3)
       const twist = rngRange(crystalRng, -Math.PI, Math.PI)
-      const curl = rngRange(crystalRng, 0.05, 0.4)
+      const curl = rngRange(crystalRng, 0.02, 0.18)
 
-      _dummy.position.copy(sample.position).addScaledVector(sample.normal, 0.01)
+      _dummy.position.copy(sample.position).addScaledVector(sample.normal, 0.003)
       _dummy.quaternion.copy(orientFromNormal(sample.normal, tilt, twist, curl))
-      const xz = rngRange(crystalRng, 0.95, 1.4)
+      const xz = rngRange(crystalRng, 0.85, 1.15)
       _dummy.scale.set(xz * tall, tall, xz * tall)
       _dummy.updateMatrix()
       trichomeMesh.setMatrixAt(i, _dummy.matrix)
@@ -174,10 +182,12 @@ export function BudDetailLayers({
       _color
         .copy(c)
         .offsetHSL(
-          rngRange(crystalRng, -0.02, 0.03),
-          rngRange(crystalRng, -0.05, 0.04),
-          rngRange(crystalRng, -0.05, 0.08),
+          rngRange(crystalRng, -0.015, 0.02),
+          rngRange(crystalRng, -0.04, 0.03),
+          rngRange(crystalRng, -0.04, 0.04),
         )
+        // Pull luminance down so translucent bodies blend into calyxes (not chalk beads)
+        .multiplyScalar(rngRange(crystalRng, 0.55, 0.72))
       _color.toArray(trichomeColors, i * 3)
     }
     trichomeMesh.instanceMatrix.needsUpdate = true

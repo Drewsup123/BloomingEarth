@@ -5,32 +5,31 @@ export const STEM_Y_CUTOFF = -1.35
 /** Deterministic seed so hairs/trichomes match across loads. */
 export const DETAIL_SEED = 0xbea7d001
 
+/** Sparse natural accents — green/purple calyxes must dominate hero. */
 export const PISTIL_COUNTS = {
-  mobile: 1200,
-  desktop: 2400,
+  mobile: 580,
+  desktop: 1020,
 } as const
 
+/** Dense fine frost — shimmer up close, subtle sheen at hero distance. */
 export const TRICHOME_COUNTS = {
-  mobile: 4200,
-  desktop: 9500,
+  mobile: 5200,
+  desktop: 10500,
 } as const
 
-/** Warm amber → copper pistil palette (sRGB hex) — avoid pure fire-engine red. */
+/** Muted cured-pistil amber / copper / ginger (no bright tomato red). */
 export const PISTIL_COLORS = [
-  '#d97228',
-  '#e08a38',
-  '#c47830',
-  '#b54516',
-  '#e0a04a',
-  '#a85020',
+  '#9e5624',
+  '#b36a30',
+  '#7f4118',
+  '#c27b3a',
+  '#6b3514',
 ] as const
 
-/** Frosty ivory / icy-green / champagne trichome heads. */
+/** Pale crystal-sage / champagne-amber (darkened at instance time so only rims sparkle). */
 export const TRICHOME_COLORS = [
-  '#f4f6ee',
-  '#eef5e4',
-  '#faf5e4',
-  '#f0ddb0',
-  '#e8f0dc',
-  '#f5e6c8',
+  '#d4e0cc',
+  '#e2e8d8',
+  '#eadfc4',
+  '#d8be88',
 ] as const

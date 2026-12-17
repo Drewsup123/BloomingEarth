@@ -8,8 +8,9 @@ describe('detail geometries', () => {
     const index = geom.getIndex()
     expect(index).toBeTruthy()
     const tris = (index?.count ?? 0) / 3
-    expect(tris).toBeGreaterThanOrEqual(12)
-    expect(tris).toBeLessThanOrEqual(100)
+    // 12 spine samples × 4 radial sides + tip ≈ smooth delicate strand
+    expect(tris).toBeGreaterThanOrEqual(30)
+    expect(tris).toBeLessThanOrEqual(140)
     geom.dispose()
   })
 

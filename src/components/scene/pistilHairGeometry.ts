@@ -1,21 +1,27 @@
 import * as THREE from 'three'
 
 /**
- * Fine tapered pistil with a smooth Catmull-Rom C/S curl.
- * ~5 radial × 7 length segments ≈ 70 tris — still cheap at a few thousand instances.
+ * Delicate tapered pistil with a very smooth gentle Catmull-Rom curve.
+ * 12 spaced samples → soft botanical arcs (no bent-wire kinks).
  */
 export function createPistilHairGeometry(): THREE.BufferGeometry {
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.0, 0.0, 0.0),
-    new THREE.Vector3(0.06, 0.18, 0.03),
-    new THREE.Vector3(0.16, 0.4, 0.02),
-    new THREE.Vector3(0.18, 0.62, -0.05),
-    new THREE.Vector3(0.05, 0.82, -0.1),
-    new THREE.Vector3(-0.08, 1.0, -0.03),
-  ])
+  // Mild lateral drift only — aggressive S-curves read as angular kinks when instanced
+  const curve = new THREE.CatmullRomCurve3(
+    [
+      new THREE.Vector3(0.0, 0.0, 0.0),
+      new THREE.Vector3(0.02, 0.18, 0.01),
+      new THREE.Vector3(0.045, 0.4, 0.012),
+      new THREE.Vector3(0.055, 0.62, 0.0),
+      new THREE.Vector3(0.035, 0.82, -0.015),
+      new THREE.Vector3(0.0, 1.0, -0.01),
+    ],
+    false,
+    'catmullrom',
+    0.35,
+  )
 
-  const spine = curve.getSpacedPoints(7)
-  const radialSegments = 5
+  const spine = curve.getSpacedPoints(11)
+  const radialSegments = 4
   const positions: number[] = []
   const normals: number[] = []
   const indices: number[] = []
@@ -28,12 +34,11 @@ export function createPistilHairGeometry(): THREE.BufferGeometry {
   for (let i = 0; i < spine.length; i++) {
     const p = spine[i]
     const t = i / (spine.length - 1)
-    const radius = THREE.MathUtils.lerp(0.014, 0.0018, Math.pow(t, 1.35))
+    const radius = THREE.MathUtils.lerp(0.0075, 0.0009, Math.pow(t, 1.45))
 
     if (i < spine.length - 1) tangent.subVectors(spine[i + 1], p).normalize()
     else tangent.subVectors(p, spine[i - 1]).normalize()
 
-    // Parallel transport frame — avoids sudden twists that read as angular kinks
     binormal.crossVectors(tangent, prevBinormal)
     if (binormal.lengthSq() < 1e-8) {
       binormal.set(1, 0, 0).cross(tangent)
@@ -71,7 +76,7 @@ export function createPistilHairGeometry(): THREE.BufferGeometry {
 
   const tipIndex = positions.length / 3
   const tip = spine[spine.length - 1]
-  positions.push(tip.x, tip.y + 0.015, tip.z)
+  positions.push(tip.x, tip.y + 0.01, tip.z)
   normals.push(0, 1, 0)
   const lastRing = (spine.length - 1) * radialSegments
   for (let r = 0; r < radialSegments; r++) {
