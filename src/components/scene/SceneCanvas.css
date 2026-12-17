@@ -1,4 +1,9 @@
 .scene-canvas {
+  --scene-optical-blur: 0px;
+  --scene-optical-scale: 1;
+  --scene-optical-opacity: 1;
+  --scene-optical-vignette: 0;
+
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -10,6 +15,36 @@
 .scene-canvas.is-dimmed {
   opacity: 0;
   visibility: hidden;
+}
+
+.scene-canvas.is-optical-dive {
+  opacity: var(--scene-optical-opacity);
+  transform: scale(var(--scene-optical-scale));
+  filter: blur(var(--scene-optical-blur));
+  transform-origin: 55% 45%;
+  will-change: opacity, transform, filter;
+  visibility: visible;
+}
+
+.scene-canvas.is-optical-dive.is-dimmed {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.scene-canvas__optical-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--scene-optical-vignette);
+  background:
+    radial-gradient(
+      ellipse 55% 50% at 55% 42%,
+      transparent 10%,
+      rgba(40, 24, 8, 0.28) 48%,
+      rgba(10, 12, 10, 0.88) 82%,
+      #0a0c0a 100%
+    );
+  transition: opacity 120ms linear;
 }
 
 .scene-canvas--placeholder {

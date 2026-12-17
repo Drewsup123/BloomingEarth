@@ -1,0 +1,417 @@
+.micro-stage {
+  --parallax-x: 0;
+  --parallax-y: 0;
+  --micro-opacity: 0;
+  --micro-blur: 14px;
+  --micro-scale: 1.14;
+  --optical-progress: 0;
+
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: #0a0c0a;
+  opacity: var(--micro-opacity);
+  pointer-events: none;
+  transition: none;
+}
+
+.micro-stage.is-interactive {
+  pointer-events: auto;
+}
+
+.micro-stage__hud,
+.micro-stage__controls {
+  pointer-events: auto;
+}
+
+/* Optical bloom lives on imagery only — HUD stays sharp and unclipped */
+.micro-stage__optics {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--micro-scale));
+  filter: blur(var(--micro-blur));
+  transform-origin: 50% 45%;
+  will-change: transform, filter;
+}
+
+.micro-stage__plates {
+  position: absolute;
+  inset: -4%;
+  transform: translate3d(
+    calc(var(--parallax-x) * 1.4%),
+    calc(var(--parallax-y) * 1.1%),
+    0
+  );
+  will-change: transform;
+}
+
+.micro-stage__plate {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  overflow: hidden;
+  will-change: opacity, filter, transform;
+}
+
+.micro-stage__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 42%;
+  transform: scale(var(--plate-zoom, 1.02));
+  filter: blur(var(--plate-blur, 0px));
+  transform-origin: 50% 45%;
+  will-change: transform, filter;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.micro-stage__plate.is-lead .micro-stage__image {
+  animation: micro-kenburns 28s ease-in-out infinite alternate;
+}
+
+.micro-stage--reduced .micro-stage__plate.is-lead .micro-stage__image {
+  animation: none;
+}
+
+@keyframes micro-kenburns {
+  0% {
+    transform: scale(calc(var(--plate-zoom, 1.02) * 1)) translate3d(-0.4%, -0.2%, 0);
+  }
+  50% {
+    transform: scale(calc(var(--plate-zoom, 1.02) * 1.035)) translate3d(0.5%, 0.35%, 0);
+  }
+  100% {
+    transform: scale(calc(var(--plate-zoom, 1.02) * 1.02)) translate3d(-0.25%, 0.45%, 0);
+  }
+}
+
+/* Soft organic drift on touch devices (no pointer parallax) */
+@media (pointer: coarse) {
+  .micro-stage__plates {
+    animation: micro-drift 22s ease-in-out infinite alternate;
+  }
+
+  .micro-stage--reduced .micro-stage__plates {
+    animation: none;
+  }
+}
+
+@keyframes micro-drift {
+  0% {
+    transform: translate3d(-0.6%, -0.3%, 0);
+  }
+  100% {
+    transform: translate3d(0.7%, 0.45%, 0);
+  }
+}
+
+.micro-stage__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 62% 58% at 52% 42%,
+      transparent 28%,
+      rgba(10, 12, 10, 0.35) 62%,
+      rgba(10, 12, 10, 0.92) 88%,
+      #0a0c0a 100%
+    ),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 55%, #0a0c0a 100%);
+}
+
+.micro-stage__speculum {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 28% 18% at 62% 34%,
+      rgba(255, 220, 160, 0.07),
+      transparent 70%
+    );
+  mix-blend-mode: soft-light;
+  animation: micro-speculum 11s ease-in-out infinite alternate;
+  opacity: 0.85;
+}
+
+.micro-stage--reduced .micro-stage__speculum {
+  animation: none;
+  opacity: 0.45;
+}
+
+@keyframes micro-speculum {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+/* Hairline champagne-gold optical reticle — watch/camera editorial, not HUD chrome */
+.micro-stage__reticle {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(72vmin, 34rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.14);
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 175, 55, 0.04),
+    0 0 0 1px rgba(10, 12, 10, 0.2);
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.micro-stage__reticle::before,
+.micro-stage__reticle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.08);
+  transform: translate(-50%, -50%);
+}
+
+.micro-stage__reticle::before {
+  width: 72%;
+  height: 72%;
+}
+
+.micro-stage__reticle::after {
+  width: 18%;
+  height: 18%;
+  border-color: rgba(212, 175, 55, 0.12);
+}
+
+.micro-stage__reticle.is-pulse {
+  animation: micro-aperture 1.8s var(--ease-out) 1;
+}
+
+@keyframes micro-aperture {
+  0% {
+    opacity: 0.35;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  45% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(1.015);
+  }
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.micro-stage--reduced .micro-stage__reticle.is-pulse {
+  animation: none;
+}
+
+/* Bottom/left scrim — never cover the trichome focal area */
+.micro-stage__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      105deg,
+      rgba(10, 12, 10, 0.78) 0%,
+      rgba(10, 12, 10, 0.42) 28%,
+      transparent 48%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(10, 12, 10, 0.94) 0%,
+      rgba(10, 12, 10, 0.72) 14%,
+      rgba(10, 12, 10, 0.35) 32%,
+      transparent 52%
+    );
+}
+
+.micro-stage__hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  width: 100%;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.micro-stage__copy {
+  position: absolute;
+  top: calc(var(--nav-height) + var(--space-5));
+  left: var(--space-6);
+  right: var(--space-6);
+  max-width: 28rem;
+  pointer-events: none;
+}
+
+.micro-stage__title {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+
+.micro-stage__caption {
+  margin-top: var(--space-5);
+  max-width: 34ch;
+}
+
+.micro-stage__mag-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  margin-bottom: var(--space-2);
+}
+
+.micro-stage__mag-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  color: var(--color-ivory);
+  margin-bottom: var(--space-2);
+  line-height: var(--leading-snug);
+}
+
+.micro-stage__mag-body {
+  color: var(--color-ivory-muted);
+  font-size: var(--text-sm);
+  max-width: 36ch;
+}
+
+.micro-stage__controls {
+  position: absolute;
+  left: var(--space-6);
+  bottom: max(var(--space-6), calc(env(safe-area-inset-bottom, 0px) + var(--space-5)));
+  display: grid;
+  gap: var(--space-3);
+  width: min(calc(100% - 2 * var(--space-6)), 18.5rem);
+  z-index: 4;
+  pointer-events: auto;
+}
+
+.micro-stage__switcher {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.28rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  background: rgba(10, 12, 10, 0.78);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+.micro-stage__chip {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--color-ivory-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.65rem 0.4rem;
+  border-radius: var(--radius-pill);
+  transition: color 280ms var(--ease-out);
+}
+
+.micro-stage__chip.is-active {
+  color: var(--color-bg);
+}
+
+.micro-stage__chip-indicator {
+  position: absolute;
+  z-index: 0;
+  top: 0.28rem;
+  bottom: 0.28rem;
+  left: 0.28rem;
+  width: calc((100% - 0.56rem) / 3);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--color-gold), var(--color-gold-soft));
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25);
+  transition: transform 420ms var(--ease-out);
+  pointer-events: none;
+}
+
+.micro-stage__progress {
+  height: 1px;
+  width: 100%;
+  background: rgba(212, 175, 55, 0.18);
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.micro-stage__progress-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.35), var(--color-gold));
+  transition: transform 120ms linear;
+}
+
+@media (max-width: 720px) {
+  .micro-stage__copy {
+    top: calc(var(--nav-height) + var(--space-4));
+    left: var(--space-4);
+    right: var(--space-4);
+    max-width: 100%;
+  }
+
+  .micro-stage__controls {
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: max(var(--space-5), calc(env(safe-area-inset-bottom, 0px) + var(--space-4)));
+    width: auto;
+  }
+
+  .micro-stage__scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(10, 12, 10, 0.55) 0%,
+        transparent 28%,
+        transparent 48%,
+        rgba(10, 12, 10, 0.72) 78%,
+        rgba(10, 12, 10, 0.92) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(10, 12, 10, 0.55) 0%,
+        transparent 55%
+      );
+  }
+
+  .micro-stage__reticle {
+    width: min(88vmin, 22rem);
+    opacity: 0.4;
+  }
+
+  .micro-stage__controls {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .micro-stage__plate.is-lead .micro-stage__image,
+  .micro-stage__plates,
+  .micro-stage__speculum,
+  .micro-stage__reticle.is-pulse,
+  .micro-stage__chip-indicator,
+  .micro-stage__progress-fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}

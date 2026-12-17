@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { setLenisInstance } from '../lib/smoothScroll'
 import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -18,6 +19,7 @@ export function useSmoothScroll(enabled = true): void {
       touchMultiplier: 1.1,
     })
 
+    setLenisInstance(lenis)
     lenis.on('scroll', ScrollTrigger.update)
 
     const ticker = (time: number) => {
@@ -28,6 +30,7 @@ export function useSmoothScroll(enabled = true): void {
 
     return () => {
       gsap.ticker.remove(ticker)
+      setLenisInstance(null)
       lenis.destroy()
     }
   }, [enabled, reducedMotion])

@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useWebGLSupport } from '../../hooks/useWebGLSupport'
 import { withBase } from '../../lib/withBase'
+import { preloadMicroPlates } from '../craft/preloadMicroPlates'
 import { subscribeScrollScene } from './scrollProgress'
 import './SceneCanvas.css'
 
@@ -17,6 +18,10 @@ type SceneCanvasProps = {
   eager?: boolean
 }
 
+function clamp01(n: number) {
+  return Math.min(1, Math.max(0, n))
+}
+
 export function SceneCanvas({ eager = true }: SceneCanvasProps) {
   const webgl = useWebGLSupport()
   const reducedMotion = usePrefersReducedMotion()
@@ -25,6 +30,7 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
   const isMobile = isNarrow || isCoarse
   const [shouldMount, setShouldMount] = useState(eager)
   const [dimmed, setDimmed] = useState(false)
+  const [optical, setOptical] = useState(0)
   const useFallback = !webgl || reducedMotion
 
   useEffect(() => {
@@ -32,6 +38,11 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
     // warming fast + HQ GLB and local Draco caches behind the age gate.
     void import('./preloadBudModels').then((mod) => mod.preloadBudModels(isMobile))
   }, [isMobile])
+
+  useEffect(() => {
+    // Tiny WebP plates — warm after mount so Craft feels instantaneous.
+    preloadMicroPlates()
+  }, [])
 
   useEffect(() => {
     if (eager || shouldMount) return
@@ -42,23 +53,35 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
   useEffect(() => {
     return subscribeScrollScene((state) => {
       setDimmed(state.section === 'rest')
+      setOptical(state.craftOptical)
     })
   }, [])
 
+  const bloom = clamp01(optical)
+  // 3D softens & scales in as the microscope takes over, then fades cleanly.
+  const opticalBlur = reducedMotion ? 0 : bloom * 10
+  const opticalScale = 1 + bloom * 0.12
+  const opticalOpacity = dimmed ? 0 : 1 - bloom * 0.92
   const dimClass = dimmed ? 'is-dimmed' : ''
+  const opticalClass = bloom > 0.02 ? 'is-optical-dive' : ''
+
+  const opticalStyle = {
+    '--scene-optical-blur': `${opticalBlur}px`,
+    '--scene-optical-scale': opticalScale,
+    '--scene-optical-opacity': opticalOpacity,
+    '--scene-optical-vignette': bloom,
+  } as CSSProperties
 
   if (useFallback) {
     return (
       <div
-        className={`scene-canvas scene-canvas--fallback ${dimClass}`}
+        className={`scene-canvas scene-canvas--fallback ${dimClass} ${opticalClass}`}
+        style={opticalStyle}
         aria-hidden="true"
       >
-        <img
-          src={HERO_POSTER_URL}
-          alt=""
-          className="scene-canvas__poster"
-        />
+        <img src={HERO_POSTER_URL} alt="" className="scene-canvas__poster" />
         <div className="scene-canvas__vignette" />
+        <div className="scene-canvas__optical-vignette" />
       </div>
     )
   }
@@ -68,7 +91,13 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
   }
 
   return (
-    <div className={`scene-canvas ${dimClass}`} aria-hidden="true">
+    <div
+      className={`scene-canvas ${dimClass} ${opticalClass}`}
+      style={opticalStyle}
+      aria-hidden="true"
+      data-testid="scene-canvas"
+      data-optical={bloom.toFixed(3)}
+    >
       <Suspense
         fallback={
           <img
@@ -78,12 +107,9 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
           />
         }
       >
-        <LiveCanvas
-          isMobile={isMobile}
-          reducedEffects={isMobile}
-          dprCap={2}
-        />
+        <LiveCanvas isMobile={isMobile} reducedEffects={isMobile} dprCap={2} />
       </Suspense>
+      <div className="scene-canvas__optical-vignette" />
     </div>
   )
 }
