@@ -33,9 +33,10 @@ function tuneMaterials(root: THREE.Object3D) {
       if (!(mat instanceof THREE.MeshStandardMaterial)) return
       mat.side = THREE.DoubleSide
       mat.metalness = 0
-      // Keep frosty / organic — avoid plastic specular highlights.
-      mat.roughness = Math.min(1, Math.max(0.75, mat.roughness || 1))
-      mat.envMapIntensity = 0.4
+      // Photogrammetry albedo is rich; lift env response slightly for frost sparkle
+      // without tipping into plastic specular.
+      mat.roughness = Math.min(0.95, Math.max(0.62, (mat.roughness || 1) * 0.92))
+      mat.envMapIntensity = 0.65
       mat.needsUpdate = true
     })
   })

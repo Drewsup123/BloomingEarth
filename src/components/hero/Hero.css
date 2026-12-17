@@ -106,6 +106,7 @@
 
   .hero__content {
     max-width: 100%;
+    padding-right: min(28vw, 8rem);
   }
 
   .hero__title {

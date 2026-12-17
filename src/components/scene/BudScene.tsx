@@ -45,55 +45,59 @@ export function BudScene({ modelUrl, reducedEffects = false }: BudSceneProps) {
 
     if (group.current) {
       const bob = Math.sin(state.clock.elapsedTime * 0.65) * 0.03 * (1 - craftPush)
+      // Slightly less offset on reduced (mobile) so the bud stays in frame.
+      const heroX = reducedEffects ? 0.42 : 0.68
       group.current.position.set(
-        lerp(0.72, 0.18, craftPush + restHold * 0.15),
-        lerp(-0.12, -0.08, storySpin) + bob,
-        lerp(0, 0.2, craftPush),
+        lerp(heroX, 0.12, craftPush + restHold * 0.15),
+        lerp(-0.1, -0.06, storySpin) + bob,
+        lerp(0, 0.15, craftPush),
       )
       group.current.rotation.set(
-        lerp(0.05, 0.22, craftPush),
-        lerp(0.15, 0.15 + Math.PI * 1.25, storySpin) + restHold * 0.15,
-        lerp(-0.06, 0.04, craftPush),
+        lerp(0.05, 0.18, craftPush),
+        lerp(0.2, 0.2 + Math.PI * 1.2, storySpin) + restHold * 0.12,
+        lerp(-0.05, 0.03, craftPush),
       )
       const scale =
-        lerp(1, 1.45, craftPush) * lerp(1, 0.9, restHold) * lerp(0.88, 1, 1 - heroLift)
+        lerp(1, reducedEffects ? 1.28 : 1.38, craftPush) *
+        lerp(1, 0.9, restHold) *
+        lerp(0.9, 1, 1 - heroLift)
       group.current.scale.setScalar(scale)
     }
 
     const cam = state.camera
-    cam.position.x = lerp(0.2, 0.05, craftPush)
-    cam.position.y = lerp(0.35, 0.2, craftPush)
-    cam.position.z = lerp(4.2, 1.85, craftPush)
-    cam.lookAt(0.35, 0.05, 0)
+    cam.position.x = lerp(0.15, 0.04, craftPush)
+    cam.position.y = lerp(0.32, 0.18, craftPush)
+    cam.position.z = lerp(reducedEffects ? 4.6 : 4.35, reducedEffects ? 2.35 : 2.05, craftPush)
+    cam.lookAt(reducedEffects ? 0.2 : 0.32, 0.05, 0)
   })
 
   return (
     <>
       <color attach="background" args={['#0a0a0a']} />
-      <fog attach="fog" args={['#0a0a0a', 5.5, 14]} />
+      <fog attach="fog" args={['#0a0a0a', 7, 16]} />
 
       {/* Soft teal fill — keeps shadows from going pure black */}
-      <ambientLight intensity={0.22} color="#9bb8b0" />
-      <hemisphereLight args={['#6a9e96', '#1a1208', 0.35]} />
+      <ambientLight intensity={0.38} color="#a8c4bc" />
+      <hemisphereLight args={['#7eb5ac', '#201408', 0.55]} />
 
-      {/* Cool teal key from camera-left */}
-      <directionalLight position={[-4.2, 3.2, 2.4]} intensity={1.15} color="#5ec4b8" />
+      {/* Cool teal fill / rim from camera-left */}
+      <directionalLight position={[-4.5, 3.4, 2.6]} intensity={1.45} color="#6fd4c8" />
 
       {/* Warm gold key / rim from camera-right */}
-      <directionalLight position={[3.8, 2.4, 1.8]} intensity={1.65} color="#d4af37" />
+      <directionalLight position={[4.0, 2.6, 2.0]} intensity={2.05} color="#e0bf55" />
 
-      {/* Subtle backlight to lift trichome frost */}
-      <directionalLight position={[0.5, 1.2, -3.5]} intensity={0.55} color="#f3e7c7" />
+      {/* Backlight to lift trichome frost */}
+      <directionalLight position={[0.4, 1.4, -3.8]} intensity={0.85} color="#f7edd2" />
 
       <spotLight
-        position={[0.2, 5.2, 2.5]}
-        intensity={0.45}
-        angle={0.42}
-        penumbra={0.85}
+        position={[0.3, 5.4, 2.8]}
+        intensity={0.7}
+        angle={0.48}
+        penumbra={0.8}
         color="#faf9f6"
       />
 
-      {!reducedEffects && <Environment preset="warehouse" environmentIntensity={0.28} />}
+      {!reducedEffects && <Environment preset="apartment" environmentIntensity={0.42} />}
 
       <group ref={group}>
         <BudModel modelUrl={modelUrl} autoRotate={false} />
@@ -102,7 +106,7 @@ export function BudScene({ modelUrl, reducedEffects = false }: BudSceneProps) {
       {!reducedEffects && (
         <ContactShadows
           position={[0, -1.55, 0]}
-          opacity={0.42}
+          opacity={0.38}
           scale={10}
           blur={2.6}
           far={4}
