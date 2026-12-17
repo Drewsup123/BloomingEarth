@@ -8,7 +8,8 @@
 }
 
 .scene-canvas.is-dimmed {
-  opacity: 0.28;
+  opacity: 0;
+  visibility: hidden;
 }
 
 .scene-canvas--placeholder {

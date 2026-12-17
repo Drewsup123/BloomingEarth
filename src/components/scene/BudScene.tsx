@@ -98,9 +98,9 @@ export function BudScene({ reducedEffects = false }: BudSceneProps) {
       {!reducedEffects && (
         <ContactShadows
           position={[0, -1.15, 0]}
-          opacity={0.45}
+          opacity={0.35}
           scale={8}
-          blur={2.5}
+          blur={2.8}
           far={3}
           color="#001a14"
         />

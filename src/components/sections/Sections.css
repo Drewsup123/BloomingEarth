@@ -12,12 +12,11 @@
   padding: var(--space-6);
   background: linear-gradient(
     115deg,
-    rgba(8, 10, 9, 0.88),
-    rgba(8, 10, 9, 0.72) 55%,
-    rgba(8, 10, 9, 0.35)
+    rgba(8, 10, 9, 0.92),
+    rgba(8, 10, 9, 0.82) 60%,
+    rgba(8, 10, 9, 0.55)
   );
   border-left: 1px solid rgba(212, 175, 55, 0.22);
-  backdrop-filter: blur(10px);
 }
 
 .story__copy {
