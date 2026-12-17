@@ -28,6 +28,8 @@
 .site-header__brand img {
   width: clamp(3.5rem, 8vw, 4.5rem);
   height: auto;
+  background: transparent;
+  mix-blend-mode: normal;
 }
 
 .site-header__links {

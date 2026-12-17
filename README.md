@@ -41,23 +41,20 @@ On first visit, a full-screen self-attestation asks whether the visitor is 21 or
 - Page `<title>` / meta / Open Graph tags live in `index.html` so crawlers still see SEO content.
 - The 3D scene begins lazy-loading immediately behind the gate so attestation does not block the WebGL bundle.
 
-## Swapping the 3D bud model
+## 3D bud model
 
-The scene uses a procedural placeholder by default (`src/components/scene/ProceduralBud.tsx`).
+Production photogrammetry GLBs ship in `public/models/`:
 
-1. Drop a freely licensed GLB at `public/models/bud.glb` (Draco or Meshopt compression is fine).
-2. Edit `src/components/scene/modelConfig.ts`:
+- `bud-desktop.glb` (~4.9 MB, Draco + 2048 WebP maps)
+- `bud-mobile.glb` (~1.3 MB, Draco + 1024 WebP maps)
 
-```ts
-export const USE_EXTERNAL_GLB = true
-export const BUD_MODEL_URL = '/models/bud.glb'
-```
+`src/components/scene/modelConfig.ts` selects desktop vs mobile (`< 768px` or coarse pointer). Draco WASM/JS decoders are vendored at `public/draco/` and wired through `useGLTF(url, '/draco/')` so decoding does not depend on a CDN.
 
-`BudModel` loads via `useGLTF(url, true, true)` (Draco + Meshopt). See `public/models/README.md`.
+The procedural bud in `ProceduralBud.tsx` is only a Suspense / load-error fallback.
 
 ### Model credit
 
-No third-party GLB is bundled yet. The current bud is an original procedural Three.js placeholder. If you later add a CC-BY asset, credit the author here and keep the license file with the model.
+Purchased/optimized CGTrader photogrammetry scan (web-ready Draco + WebP). Keep licensing records with the purchase; do not redistribute the GLBs outside this project without rights clearance.
 
 ## Design tokens
 

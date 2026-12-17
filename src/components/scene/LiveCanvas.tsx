@@ -1,12 +1,20 @@
 import { Canvas } from '@react-three/fiber'
 import { BudScene } from './BudScene'
+import { resolveBudModelUrl } from './modelConfig'
 
 type LiveCanvasProps = {
   reducedEffects?: boolean
   dprCap?: number
+  isMobile?: boolean
 }
 
-export function LiveCanvas({ reducedEffects = false, dprCap = 1.75 }: LiveCanvasProps) {
+export function LiveCanvas({
+  reducedEffects = false,
+  dprCap = 1.75,
+  isMobile = false,
+}: LiveCanvasProps) {
+  const modelUrl = resolveBudModelUrl(isMobile)
+
   return (
     <Canvas
       className="scene-canvas__webgl"
@@ -16,10 +24,10 @@ export function LiveCanvas({ reducedEffects = false, dprCap = 1.75 }: LiveCanvas
         alpha: true,
         powerPreference: reducedEffects ? 'low-power' : 'high-performance',
       }}
-      camera={{ position: [0.15, 0.2, 3.4], fov: 42, near: 0.1, far: 40 }}
+      camera={{ position: [0.2, 0.35, 4.2], fov: 40, near: 0.1, far: 50 }}
       style={{ width: '100%', height: '100%' }}
     >
-      <BudScene reducedEffects={reducedEffects} />
+      <BudScene modelUrl={modelUrl} reducedEffects={reducedEffects} />
     </Canvas>
   )
 }

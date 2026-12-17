@@ -31,6 +31,7 @@
   width: clamp(6.5rem, 22vw, 8.5rem);
   height: auto;
   margin: 0 auto var(--space-6);
+  background: transparent;
 }
 
 .age-gate__title {

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Environment, ContactShadows } from '@react-three/drei'
+import { ContactShadows, Environment } from '@react-three/drei'
 import * as THREE from 'three'
 import { BudModel } from './BudModel'
 import { subscribeScrollScene } from './scrollProgress'
 
 type BudSceneProps = {
+  modelUrl: string
   reducedEffects?: boolean
 }
 
@@ -18,7 +19,11 @@ function smoothstep(edge0: number, edge1: number, x: number) {
   return t * t * (3 - 2 * t)
 }
 
-export function BudScene({ reducedEffects = false }: BudSceneProps) {
+/**
+ * Scroll-driven framing tuned for the photogrammetry bud
+ * (bbox ~2.62×3.78×2.69 at BUD_BASE_SCALE).
+ */
+export function BudScene({ modelUrl, reducedEffects = false }: BudSceneProps) {
   const group = useRef<THREE.Group>(null)
   const progress = useRef(0)
   const target = useRef(0)
@@ -33,76 +38,75 @@ export function BudScene({ reducedEffects = false }: BudSceneProps) {
     progress.current = THREE.MathUtils.damp(progress.current, target.current, 4, delta)
     const p = progress.current
 
-    // Hero float-in (handled mostly by parent opacity); idle bob
     const heroLift = 1 - smoothstep(0, 0.08, p)
     const storySpin = smoothstep(0.08, 0.42, p)
     const craftPush = smoothstep(0.42, 0.78, p)
     const restHold = smoothstep(0.78, 1, p)
 
     if (group.current) {
-      const bob = Math.sin(state.clock.elapsedTime * 0.7) * 0.04 * (1 - craftPush)
+      const bob = Math.sin(state.clock.elapsedTime * 0.65) * 0.03 * (1 - craftPush)
       group.current.position.set(
-        lerp(0.55, 0.15, craftPush + restHold * 0.2),
-        lerp(0.05, -0.05, storySpin) + bob,
-        lerp(0, 0.35, craftPush),
+        lerp(0.72, 0.18, craftPush + restHold * 0.15),
+        lerp(-0.12, -0.08, storySpin) + bob,
+        lerp(0, 0.2, craftPush),
       )
       group.current.rotation.set(
-        lerp(0.12, 0.35, craftPush),
-        lerp(0.35, 0.35 + Math.PI * 1.35, storySpin) + restHold * 0.2,
-        lerp(-0.08, 0.05, craftPush),
+        lerp(0.05, 0.22, craftPush),
+        lerp(0.15, 0.15 + Math.PI * 1.25, storySpin) + restHold * 0.15,
+        lerp(-0.06, 0.04, craftPush),
       )
-      const scale = lerp(1, 1.55, craftPush) * lerp(1, 0.92, restHold) * lerp(0.86, 1, 1 - heroLift)
+      const scale =
+        lerp(1, 1.45, craftPush) * lerp(1, 0.9, restHold) * lerp(0.88, 1, 1 - heroLift)
       group.current.scale.setScalar(scale)
     }
 
-    // Camera push-in for The Craft
     const cam = state.camera
-    cam.position.x = lerp(0.15, 0.05, craftPush)
-    cam.position.y = lerp(0.2, 0.08, craftPush)
-    cam.position.z = lerp(3.4, 1.55, craftPush)
-    cam.lookAt(0.2, 0.05, 0)
+    cam.position.x = lerp(0.2, 0.05, craftPush)
+    cam.position.y = lerp(0.35, 0.2, craftPush)
+    cam.position.z = lerp(4.2, 1.85, craftPush)
+    cam.lookAt(0.35, 0.05, 0)
   })
 
   return (
     <>
       <color attach="background" args={['#0a0a0a']} />
-      <fog attach="fog" args={['#0a0a0a', 4.5, 11]} />
+      <fog attach="fog" args={['#0a0a0a', 5.5, 14]} />
 
-      <ambientLight intensity={0.35} />
-      <directionalLight
-        position={[-3.5, 2.5, 2]}
-        intensity={1.4}
-        color="#5eead4"
-      />
-      <directionalLight
-        position={[3.2, 1.5, 1.5]}
-        intensity={1.55}
-        color="#d4af37"
-      />
+      {/* Soft teal fill — keeps shadows from going pure black */}
+      <ambientLight intensity={0.22} color="#9bb8b0" />
+      <hemisphereLight args={['#6a9e96', '#1a1208', 0.35]} />
+
+      {/* Cool teal key from camera-left */}
+      <directionalLight position={[-4.2, 3.2, 2.4]} intensity={1.15} color="#5ec4b8" />
+
+      {/* Warm gold key / rim from camera-right */}
+      <directionalLight position={[3.8, 2.4, 1.8]} intensity={1.65} color="#d4af37" />
+
+      {/* Subtle backlight to lift trichome frost */}
+      <directionalLight position={[0.5, 1.2, -3.5]} intensity={0.55} color="#f3e7c7" />
+
       <spotLight
-        position={[0, 4, 2]}
-        intensity={0.55}
-        angle={0.45}
-        penumbra={0.8}
+        position={[0.2, 5.2, 2.5]}
+        intensity={0.45}
+        angle={0.42}
+        penumbra={0.85}
         color="#faf9f6"
       />
 
-      {!reducedEffects && (
-        <Environment preset="night" environmentIntensity={0.35} />
-      )}
+      {!reducedEffects && <Environment preset="warehouse" environmentIntensity={0.28} />}
 
       <group ref={group}>
-        <BudModel autoRotate={false} />
+        <BudModel modelUrl={modelUrl} autoRotate={false} />
       </group>
 
       {!reducedEffects && (
         <ContactShadows
-          position={[0, -1.15, 0]}
-          opacity={0.35}
-          scale={8}
-          blur={2.8}
-          far={3}
-          color="#001a14"
+          position={[0, -1.55, 0]}
+          opacity={0.42}
+          scale={10}
+          blur={2.6}
+          far={4}
+          color="#001410"
         />
       )}
     </>

@@ -17,10 +17,18 @@ type SceneCanvasProps = {
 export function SceneCanvas({ eager = true }: SceneCanvasProps) {
   const webgl = useWebGLSupport()
   const reducedMotion = usePrefersReducedMotion()
-  const isMobile = useMediaQuery('(max-width: 768px)')
+  const isNarrow = useMediaQuery('(max-width: 768px)')
+  const isCoarse = useMediaQuery('(pointer: coarse)')
+  const isMobile = isNarrow || isCoarse
   const [shouldMount, setShouldMount] = useState(eager)
   const [dimmed, setDimmed] = useState(false)
   const useFallback = !webgl || reducedMotion
+
+  useEffect(() => {
+    // Dynamic import keeps three/drei out of the initial JS bundle while still
+    // warming GLB + local Draco caches behind the age gate.
+    void import('./preloadBudModels').then((mod) => mod.preloadBudModels())
+  }, [])
 
   useEffect(() => {
     if (eager || shouldMount) return
@@ -67,7 +75,11 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
           />
         }
       >
-        <LiveCanvas reducedEffects={isMobile} dprCap={isMobile ? 1.25 : 1.75} />
+        <LiveCanvas
+          isMobile={isMobile}
+          reducedEffects={isMobile}
+          dprCap={isMobile ? 1.25 : 1.75}
+        />
       </Suspense>
     </div>
   )
