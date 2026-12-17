@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BUD_DESKTOP_URL,
-  BUD_MOBILE_URL,
+  BUD_FAST_URL,
+  BUD_HQ_DESKTOP_URL,
+  BUD_HQ_MOBILE_URL,
   DRACO_DECODER_PATH,
-  resolveBudModelUrl,
+  resolveHqBudModelUrl,
 } from './modelConfig'
 
 describe('modelConfig', () => {
@@ -11,10 +12,11 @@ describe('modelConfig', () => {
     expect(DRACO_DECODER_PATH).toBe('/draco/')
   })
 
-  it('resolves desktop vs mobile GLB urls', () => {
-    expect(resolveBudModelUrl(false)).toBe(BUD_DESKTOP_URL)
-    expect(resolveBudModelUrl(true)).toBe(BUD_MOBILE_URL)
-    expect(BUD_DESKTOP_URL).toBe('/models/bud-desktop.glb')
-    expect(BUD_MOBILE_URL).toBe('/models/bud-mobile.glb')
+  it('resolves progressive fast + HQ GLB urls', () => {
+    expect(BUD_FAST_URL).toBe('/models/bud-fast.glb')
+    expect(BUD_HQ_MOBILE_URL).toBe('/models/bud-hq-mobile.glb')
+    expect(BUD_HQ_DESKTOP_URL).toBe('/models/bud-hq-desktop.glb')
+    expect(resolveHqBudModelUrl(false)).toBe(BUD_HQ_DESKTOP_URL)
+    expect(resolveHqBudModelUrl(true)).toBe(BUD_HQ_MOBILE_URL)
   })
 })

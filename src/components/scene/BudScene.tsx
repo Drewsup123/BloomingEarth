@@ -6,7 +6,7 @@ import { BudModel } from './BudModel'
 import { subscribeScrollScene } from './scrollProgress'
 
 type BudSceneProps = {
-  modelUrl: string
+  hqModelUrl: string
   reducedEffects?: boolean
 }
 
@@ -23,7 +23,7 @@ function smoothstep(edge0: number, edge1: number, x: number) {
  * Scroll-driven framing tuned for the photogrammetry bud
  * (bbox ~2.62×3.78×2.69 at BUD_BASE_SCALE).
  */
-export function BudScene({ modelUrl, reducedEffects = false }: BudSceneProps) {
+export function BudScene({ hqModelUrl, reducedEffects = false }: BudSceneProps) {
   const group = useRef<THREE.Group>(null)
   const progress = useRef(0)
   const target = useRef(0)
@@ -67,7 +67,9 @@ export function BudScene({ modelUrl, reducedEffects = false }: BudSceneProps) {
     const cam = state.camera
     cam.position.x = lerp(0.15, 0.04, craftPush)
     cam.position.y = lerp(0.32, 0.18, craftPush)
-    cam.position.z = lerp(reducedEffects ? 4.6 : 4.35, reducedEffects ? 2.35 : 2.05, craftPush)
+    // ~17% closer than prior craft macro so the HQ scan fills the frame while
+    // staying in the sharpest photogrammetry detail sweet spot.
+    cam.position.z = lerp(reducedEffects ? 4.6 : 4.35, reducedEffects ? 1.95 : 1.7, craftPush)
     cam.lookAt(reducedEffects ? 0.2 : 0.32, 0.05, 0)
   })
 
@@ -83,11 +85,11 @@ export function BudScene({ modelUrl, reducedEffects = false }: BudSceneProps) {
       {/* Cool teal fill / rim from camera-left */}
       <directionalLight position={[-4.5, 3.4, 2.6]} intensity={1.45} color="#6fd4c8" />
 
-      {/* Warm gold key / rim from camera-right */}
-      <directionalLight position={[4.0, 2.6, 2.0]} intensity={2.05} color="#e0bf55" />
+      {/* Warm gold key / rim from camera-right — catches frost tips */}
+      <directionalLight position={[4.0, 2.6, 2.0]} intensity={2.15} color="#e0bf55" />
 
-      {/* Backlight to lift trichome frost */}
-      <directionalLight position={[0.4, 1.4, -3.8]} intensity={0.85} color="#f7edd2" />
+      {/* Backlight to lift trichome frost via the derived roughness map */}
+      <directionalLight position={[0.4, 1.4, -3.8]} intensity={0.95} color="#f7edd2" />
 
       <spotLight
         position={[0.3, 5.4, 2.8]}
@@ -97,10 +99,10 @@ export function BudScene({ modelUrl, reducedEffects = false }: BudSceneProps) {
         color="#faf9f6"
       />
 
-      {!reducedEffects && <Environment preset="apartment" environmentIntensity={0.42} />}
+      {!reducedEffects && <Environment preset="apartment" environmentIntensity={0.48} />}
 
       <group ref={group}>
-        <BudModel modelUrl={modelUrl} autoRotate={false} />
+        <BudModel hqModelUrl={hqModelUrl} autoRotate={false} />
       </group>
 
       {!reducedEffects && (

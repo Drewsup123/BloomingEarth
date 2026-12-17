@@ -29,9 +29,9 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
 
   useEffect(() => {
     // Dynamic import keeps three/drei out of the initial JS bundle while still
-    // warming GLB + local Draco caches behind the age gate.
-    void import('./preloadBudModels').then((mod) => mod.preloadBudModels())
-  }, [])
+    // warming fast + HQ GLB and local Draco caches behind the age gate.
+    void import('./preloadBudModels').then((mod) => mod.preloadBudModels(isMobile))
+  }, [isMobile])
 
   useEffect(() => {
     if (eager || shouldMount) return
@@ -81,7 +81,7 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
         <LiveCanvas
           isMobile={isMobile}
           reducedEffects={isMobile}
-          dprCap={isMobile ? 1.25 : 1.75}
+          dprCap={2}
         />
       </Suspense>
     </div>

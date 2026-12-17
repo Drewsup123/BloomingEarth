@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import { BudScene } from './BudScene'
-import { resolveBudModelUrl } from './modelConfig'
+import { resolveHqBudModelUrl } from './modelConfig'
 
 type LiveCanvasProps = {
   reducedEffects?: boolean
@@ -10,10 +10,10 @@ type LiveCanvasProps = {
 
 export function LiveCanvas({
   reducedEffects = false,
-  dprCap = 1.75,
+  dprCap = 2,
   isMobile = false,
 }: LiveCanvasProps) {
-  const modelUrl = resolveBudModelUrl(isMobile)
+  const hqModelUrl = resolveHqBudModelUrl(isMobile)
 
   return (
     <Canvas
@@ -27,7 +27,7 @@ export function LiveCanvas({
       camera={{ position: [0.2, 0.35, 4.2], fov: 40, near: 0.1, far: 50 }}
       style={{ width: '100%', height: '100%' }}
     >
-      <BudScene modelUrl={modelUrl} reducedEffects={reducedEffects} />
+      <BudScene hqModelUrl={hqModelUrl} reducedEffects={reducedEffects} />
     </Canvas>
   )
 }
