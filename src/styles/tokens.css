@@ -1,0 +1,51 @@
+:root {
+  /* Blend palette — mockup + logo */
+  --color-bg: #0a0a0a;
+  --color-bg-elevated: #101614;
+  --color-teal-deep: #004b49;
+  --color-teal: #008b8b;
+  --color-teal-glow: #0a3d3a;
+  --color-emerald: #004d40;
+  --color-forest: #2e8b57;
+  --color-sage: #8a9a5b;
+  --color-leaf: #90ee90;
+  --color-sky: #00bfff;
+  --color-ivory: #faf9f6;
+  --color-ivory-muted: rgba(250, 249, 246, 0.72);
+  --color-gold: #d4af37;
+  --color-gold-soft: #c4a35a;
+  --color-border: rgba(212, 175, 55, 0.35);
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-sans: 'DM Sans', 'Helvetica Neue', sans-serif;
+
+  --text-xs: clamp(0.7rem, 0.65rem + 0.2vw, 0.8rem);
+  --text-sm: clamp(0.85rem, 0.8rem + 0.25vw, 0.95rem);
+  --text-base: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  --text-lg: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  --text-xl: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  --text-display: clamp(2.4rem, 1.6rem + 3.5vw, 4.5rem);
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-body: 1.65;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --space-section: clamp(5rem, 4rem + 6vw, 10rem);
+
+  --nav-height: 5.5rem;
+  --content-max: 72rem;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

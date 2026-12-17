@@ -1,0 +1,139 @@
+.story,
+.craft {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.story__inner,
+.craft__inner {
+  width: min(100%, 34rem);
+  margin-left: 0;
+  padding: var(--space-6);
+  background: linear-gradient(
+    115deg,
+    rgba(8, 10, 9, 0.88),
+    rgba(8, 10, 9, 0.72) 55%,
+    rgba(8, 10, 9, 0.35)
+  );
+  border-left: 1px solid rgba(212, 175, 55, 0.22);
+  backdrop-filter: blur(10px);
+}
+
+.story__copy {
+  margin-top: var(--space-5);
+  display: grid;
+  gap: var(--space-4);
+  color: var(--color-ivory-muted);
+  max-width: 36ch;
+}
+
+.strains {
+  background:
+    linear-gradient(180deg, rgba(10, 10, 10, 0.2), rgba(10, 16, 14, 0.92) 30%, rgba(10, 10, 10, 0.96));
+}
+
+.strains__grid {
+  list-style: none;
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.strains__card {
+  padding: var(--space-5);
+  border-top: 1px solid rgba(212, 175, 55, 0.35);
+  background: linear-gradient(180deg, rgba(16, 22, 20, 0.65), rgba(10, 10, 10, 0.2));
+}
+
+.strains__badge {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold-soft);
+}
+
+.strains__card h3 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-2);
+}
+
+.strains__type {
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-sage);
+  margin-bottom: var(--space-4);
+}
+
+.strains__note {
+  color: var(--color-ivory-muted);
+  font-size: var(--text-sm);
+}
+
+.visit__inner {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.visit__details {
+  margin: 0;
+  display: grid;
+  gap: var(--space-5);
+}
+
+.visit__details dt {
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold-soft);
+  margin-bottom: var(--space-2);
+}
+
+.visit__details dd {
+  margin: 0;
+  color: var(--color-ivory-muted);
+}
+
+.visit__map-link {
+  color: var(--color-ivory);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.55);
+  padding-bottom: 0.15rem;
+}
+
+.visit__map-link:hover {
+  color: var(--color-gold);
+}
+
+@media (max-width: 900px) {
+  .strains__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .visit__inner {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 720px) {
+  .story__inner,
+  .craft__inner {
+    width: 100%;
+    margin-top: 42vh;
+    background: linear-gradient(
+      180deg,
+      rgba(10, 10, 10, 0.15),
+      rgba(10, 10, 10, 0.82) 35%,
+      rgba(10, 10, 10, 0.92)
+    );
+    border-left: 0;
+    border-top: 1px solid rgba(212, 175, 55, 0.18);
+  }
+}

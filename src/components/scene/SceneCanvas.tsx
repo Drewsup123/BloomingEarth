@@ -1,0 +1,74 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { useWebGLSupport } from '../../hooks/useWebGLSupport'
+import { subscribeScrollScene } from './scrollProgress'
+import './SceneCanvas.css'
+
+const LiveCanvas = lazy(() =>
+  import('./LiveCanvas').then((mod) => ({ default: mod.LiveCanvas })),
+)
+
+type SceneCanvasProps = {
+  /** Start loading the 3D bundle even while overlays (e.g. age gate) are visible. */
+  eager?: boolean
+}
+
+export function SceneCanvas({ eager = true }: SceneCanvasProps) {
+  const webgl = useWebGLSupport()
+  const reducedMotion = usePrefersReducedMotion()
+  const isMobile = useMediaQuery('(max-width: 768px)')
+  const [shouldMount, setShouldMount] = useState(eager)
+  const [dimmed, setDimmed] = useState(false)
+  const useFallback = !webgl || reducedMotion
+
+  useEffect(() => {
+    if (eager || shouldMount) return
+    const timer = window.setTimeout(() => setShouldMount(true), 400)
+    return () => window.clearTimeout(timer)
+  }, [eager, shouldMount])
+
+  useEffect(() => {
+    return subscribeScrollScene((state) => {
+      setDimmed(state.section === 'rest')
+    })
+  }, [])
+
+  const dimClass = dimmed ? 'is-dimmed' : ''
+
+  if (useFallback) {
+    return (
+      <div
+        className={`scene-canvas scene-canvas--fallback ${dimClass}`}
+        aria-hidden="true"
+      >
+        <img
+          src="/images/hero-poster.jpg"
+          alt=""
+          className="scene-canvas__poster"
+        />
+        <div className="scene-canvas__vignette" />
+      </div>
+    )
+  }
+
+  if (!shouldMount) {
+    return <div className="scene-canvas scene-canvas--placeholder" aria-hidden="true" />
+  }
+
+  return (
+    <div className={`scene-canvas ${dimClass}`} aria-hidden="true">
+      <Suspense
+        fallback={
+          <img
+            src="/images/hero-poster.jpg"
+            alt=""
+            className="scene-canvas__poster scene-canvas__poster--loading"
+          />
+        }
+      >
+        <LiveCanvas reducedEffects={isMobile} dprCap={isMobile ? 1.25 : 1.75} />
+      </Suspense>
+    </div>
+  )
+}
