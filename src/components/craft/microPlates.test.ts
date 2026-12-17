@@ -21,35 +21,32 @@ describe('MICRO_PLATES', () => {
     expect(MICRO_PLATES[1].src).toBe('/images/micro/micro-80x.webp')
     expect(MICRO_PLATES[2].src).toBe('/images/micro/micro-120x.webp')
   })
-})
 
-describe('plateIndexFromMagnify', () => {
-  it('maps progress bands onto 40× / 80× / 120×', () => {
-    expect(plateIndexFromMagnify(0)).toBe(0)
-    expect(plateIndexFromMagnify(0.04)).toBe(0)
-    expect(plateIndexFromMagnify(0.32)).toBe(0)
-    expect(plateIndexFromMagnify(0.33)).toBe(1)
-    expect(plateIndexFromMagnify(0.5)).toBe(1)
-    expect(plateIndexFromMagnify(0.65)).toBe(1)
-    expect(plateIndexFromMagnify(0.66)).toBe(2)
-    expect(plateIndexFromMagnify(0.96)).toBe(2)
-    expect(plateIndexFromMagnify(1)).toBe(2)
+  it('anchors chip scroll targets inside the magnify portal phase', () => {
+    expect(MICRO_PLATES[0].scrollTarget).toBeCloseTo(0.45, 5)
+    expect(MICRO_PLATES[1].scrollTarget).toBeCloseTo(0.595, 5)
+    expect(MICRO_PLATES[2].scrollTarget).toBeCloseTo(0.745, 5)
   })
 })
 
-describe('plateWeightsFromMagnify', () => {
-  it('peaks on the active plate and sums to ~1', () => {
-    const atStart = plateWeightsFromMagnify(0)
-    expect(atStart[0]).toBeGreaterThan(atStart[1])
-    expect(atStart[0]).toBeGreaterThan(atStart[2])
-    expect(atStart[0] + atStart[1] + atStart[2]).toBeCloseTo(1, 5)
+describe('plateIndexFromMagnify (portal)', () => {
+  it('maps portal progress bands onto 40× / 80× / 120×', () => {
+    expect(plateIndexFromMagnify(0.4)).toBe(0)
+    expect(plateIndexFromMagnify(0.55)).toBe(1)
+    expect(plateIndexFromMagnify(0.7)).toBe(2)
+  })
+})
 
-    const atMid = plateWeightsFromMagnify(0.5)
-    expect(atMid[1]).toBeGreaterThan(atMid[0])
-    expect(atMid[1]).toBeGreaterThan(atMid[2])
+describe('plateWeightsFromMagnify (portal)', () => {
+  it('peaks on the active plate during magnify phase', () => {
+    const at40 = plateWeightsFromMagnify(0.45)
+    expect(at40[0]).toBeGreaterThan(at40[1])
 
-    const atEnd = plateWeightsFromMagnify(1)
-    expect(atEnd[2]).toBeGreaterThan(atEnd[0])
-    expect(atEnd[2]).toBeGreaterThan(atEnd[1])
+    const at80 = plateWeightsFromMagnify(0.595)
+    expect(at80[1]).toBeGreaterThan(at80[0])
+    expect(at80[1]).toBeGreaterThan(at80[2])
+
+    const at120 = plateWeightsFromMagnify(0.745)
+    expect(at120[2]).toBeGreaterThan(at120[1])
   })
 })

@@ -14,14 +14,13 @@ describe('MicroscopicOpticalStage', () => {
     setScrollSceneState({
       progress: 0.7,
       section: 'craft',
-      craftOptical: 1,
-      craftMagnify: 0,
+      craftPortal: 0.45,
     })
 
     document.getElementById('craft')?.remove()
     const craft = document.createElement('section')
     craft.id = 'craft'
-    Object.defineProperty(craft, 'offsetHeight', { value: 2600, configurable: true })
+    Object.defineProperty(craft, 'offsetHeight', { value: 2800, configurable: true })
     document.body.appendChild(craft)
   })
 
@@ -31,10 +30,12 @@ describe('MicroscopicOpticalStage', () => {
     vi.clearAllMocks()
   })
 
-  it('renders the microscopic stage, plates, and magnification switcher', () => {
+  it('renders the loupe portal, plates, and magnification switcher', () => {
     render(<MicroscopicOpticalStage />)
 
     expect(screen.getByTestId('microscopic-stage')).toBeInTheDocument()
+    expect(screen.getByTestId('micro-loupe-portal')).toBeInTheDocument()
+    expect(screen.getByTestId('micro-loupe-ring')).toBeInTheDocument()
     expect(screen.getByTestId('micro-plates')).toBeInTheDocument()
     expect(screen.getByTestId('micro-magnification-switcher')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /closer look/i })).toBeInTheDocument()
@@ -46,28 +47,40 @@ describe('MicroscopicOpticalStage', () => {
     }
   })
 
-  it('defaults to the 40× Trichome Canopy caption', () => {
+  it('defaults to the 40× Trichome Canopy caption in magnify phase', () => {
     render(<MicroscopicOpticalStage />)
     expect(screen.getByTestId('microscopic-stage')).toHaveAttribute('data-active-plate', '40x')
+    expect(screen.getByTestId('microscopic-stage')).toHaveAttribute('data-phase', 'magnify')
     expect(screen.getByTestId('micro-caption')).toHaveTextContent(/Trichome Canopy/i)
     expect(screen.getByTestId('micro-chip-40x')).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('updates the active stage from scroll magnify progress', () => {
+  it('updates the active stage from craft portal progress', () => {
     render(<MicroscopicOpticalStage />)
 
     act(() => {
-      setScrollSceneState({ craftMagnify: 0.5 })
+      setScrollSceneState({ craftPortal: 0.595 })
     })
     expect(screen.getByTestId('microscopic-stage')).toHaveAttribute('data-active-plate', '80x')
     expect(screen.getByTestId('micro-caption')).toHaveTextContent(/Pistil & Resin Core/i)
     expect(screen.getByTestId('micro-chip-80x')).toHaveAttribute('aria-pressed', 'true')
 
     act(() => {
-      setScrollSceneState({ craftMagnify: 0.9 })
+      setScrollSceneState({ craftPortal: 0.745 })
     })
     expect(screen.getByTestId('microscopic-stage')).toHaveAttribute('data-active-plate', '120x')
     expect(screen.getByTestId('micro-caption')).toHaveTextContent(/Golden Resin Glands/i)
+  })
+
+  it('shows the loupe ring while gliding over the bud', () => {
+    render(<MicroscopicOpticalStage />)
+    act(() => {
+      setScrollSceneState({ craftPortal: 0.12 })
+    })
+    expect(screen.getByTestId('microscopic-stage')).toHaveAttribute('data-phase', 'glide')
+    const ring = screen.getByTestId('micro-loupe-ring')
+    expect(Number.parseFloat(ring.style.opacity)).toBeGreaterThan(0.4)
+    expect(Number.parseFloat(ring.style.width)).toBeGreaterThan(40)
   })
 
   it('lets the magnification chips select 40× / 80× / 120×', async () => {

@@ -1,4 +1,5 @@
 import { withBase } from '../../lib/withBase'
+import { PORTAL_SCROLL_TARGETS } from './loupePortal'
 
 export type MicroPlateId = '40x' | '80x' | '120x'
 
@@ -8,7 +9,7 @@ export type MicroPlate = {
   title: string
   caption: string
   src: string
-  /** Normalized scroll position (0–1) within the craft magnify range. */
+  /** Normalized scroll position (0–1) within the craft portal scrub. */
   scrollTarget: number
 }
 
@@ -19,8 +20,7 @@ export const MICRO_PLATES: readonly MicroPlate[] = [
     title: 'Trichome Canopy',
     caption: 'Dense frosty bracts and amber pistils under macro studio light.',
     src: withBase('/images/micro/micro-40x.webp'),
-    // Keep a hair inside the pinned range so the sticky HUD never unpins.
-    scrollTarget: 0.04,
+    scrollTarget: PORTAL_SCROLL_TARGETS[0],
   },
   {
     id: '80x',
@@ -28,7 +28,7 @@ export const MICRO_PLATES: readonly MicroPlate[] = [
     title: 'Pistil & Resin Core',
     caption: 'Curled copper stigmas woven through glistening crystal stalks.',
     src: withBase('/images/micro/micro-80x.webp'),
-    scrollTarget: 0.5,
+    scrollTarget: PORTAL_SCROLL_TARGETS[1],
   },
   {
     id: '120x',
@@ -36,25 +36,9 @@ export const MICRO_PLATES: readonly MicroPlate[] = [
     title: 'Golden Resin Glands',
     caption: 'Translucent glass stalks cradling honey-amber terpene droplets.',
     src: withBase('/images/micro/micro-120x.webp'),
-    scrollTarget: 0.96,
+    scrollTarget: PORTAL_SCROLL_TARGETS[2],
   },
 ] as const
 
-export function plateIndexFromMagnify(progress: number): number {
-  if (progress < 0.33) return 0
-  if (progress < 0.66) return 1
-  return 2
-}
-
-/** Soft weights for crossfading three plates from a 0–1 magnify progress. */
-export function plateWeightsFromMagnify(progress: number): [number, number, number] {
-  const p = Math.min(1, Math.max(0, progress))
-  const centers = [0.04, 0.5, 0.96]
-  const weights = centers.map((center) => {
-    const d = Math.abs(p - center)
-    // Narrower falloff keeps settled stages sharp; midpoints still crossfade.
-    return Math.max(0, 1 - d / 0.4)
-  }) as [number, number, number]
-  const sum = weights[0] + weights[1] + weights[2] || 1
-  return [weights[0] / sum, weights[1] / sum, weights[2] / sum]
-}
+export { plateIndexFromPortal as plateIndexFromMagnify } from './loupePortal'
+export { plateWeightsFromPortal as plateWeightsFromMagnify } from './loupePortal'

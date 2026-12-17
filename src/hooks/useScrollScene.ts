@@ -8,8 +8,8 @@ gsap.registerPlugin(ScrollTrigger)
 
 /**
  * Maps scroll through Hero → Story → Craft into a 0–1 progress value
- * consumed by the fixed R3F scene, plus craft optical / magnify channels
- * for the microscopic stage handoff.
+ * consumed by the fixed R3F scene, plus a single craftPortal scrub
+ * for the loupe portal (glide → expand → magnify → contract).
  */
 export function useScrollScene(): void {
   const reducedMotion = usePrefersReducedMotion()
@@ -19,8 +19,7 @@ export function useScrollScene(): void {
       setScrollSceneState({
         progress: 0.2,
         section: 'hero',
-        craftOptical: 0,
-        craftMagnify: 0,
+        craftPortal: 0,
       })
       return
     }
@@ -31,7 +30,7 @@ export function useScrollScene(): void {
     if (!story || !craft || !strains) return
 
     const ctx = gsap.context(() => {
-      // 3D bud framing: Hero → Story → dive as Craft pins.
+      // 3D bud framing: Hero → Story → approach Craft pin.
       ScrollTrigger.create({
         trigger: story,
         start: 'top bottom',
@@ -46,25 +45,7 @@ export function useScrollScene(): void {
         },
       })
 
-      // Optical dive in: 3D softens / micro blooms as Craft approaches pin.
-      ScrollTrigger.create({
-        trigger: craft,
-        start: 'top 85%',
-        end: 'top top',
-        scrub: true,
-        onUpdate: (self) => {
-          if (self.progress > 0.35) {
-            setScrollSceneState({
-              craftOptical: self.progress,
-              section: 'craft',
-            })
-          } else {
-            setScrollSceneState({ craftOptical: self.progress })
-          }
-        },
-      })
-
-      // Magnification scrub while the sticky viewport is pinned.
+      // Single continuous portal scrub across the sticky craft track.
       ScrollTrigger.create({
         trigger: craft,
         start: 'top top',
@@ -72,24 +53,15 @@ export function useScrollScene(): void {
         scrub: true,
         onUpdate: (self) => {
           setScrollSceneState({
-            craftOptical: 1,
-            craftMagnify: self.progress,
+            craftPortal: self.progress,
             section: 'craft',
           })
         },
-      })
-
-      // Optical pull-back as Craft leaves toward Strains.
-      ScrollTrigger.create({
-        trigger: craft,
-        start: 'bottom bottom',
-        end: 'bottom top',
-        scrub: true,
-        onUpdate: (self) => {
-          setScrollSceneState({
-            craftOptical: 1 - self.progress,
-            craftMagnify: 1,
-          })
+        onLeave: () => {
+          setScrollSceneState({ craftPortal: 1 })
+        },
+        onLeaveBack: () => {
+          setScrollSceneState({ craftPortal: 0 })
         },
       })
 
@@ -99,7 +71,7 @@ export function useScrollScene(): void {
         onEnter: () =>
           setScrollSceneState({
             section: 'rest',
-            craftOptical: 0,
+            craftPortal: 1,
           }),
         onLeaveBack: () => setScrollSceneState({ section: 'craft' }),
       })
