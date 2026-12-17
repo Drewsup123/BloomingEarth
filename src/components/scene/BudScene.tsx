@@ -102,7 +102,11 @@ export function BudScene({ hqModelUrl, reducedEffects = false }: BudSceneProps) 
       {!reducedEffects && <Environment preset="apartment" environmentIntensity={0.48} />}
 
       <group ref={group}>
-        <BudModel hqModelUrl={hqModelUrl} autoRotate={false} />
+        <BudModel
+          hqModelUrl={hqModelUrl}
+          autoRotate={false}
+          reducedEffects={reducedEffects}
+        />
       </group>
 
       {!reducedEffects && (
