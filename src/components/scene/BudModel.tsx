@@ -12,6 +12,11 @@ import {
 import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { BudDetailLayers } from './BudDetailLayers'
+import {
+  disposeUpgradedBudMaterials,
+  upgradeBudMaterials,
+} from './budMaterialUpgrade'
 import {
   BUD_BASE_ROTATION,
   BUD_BASE_SCALE,
@@ -27,43 +32,22 @@ type BudModelProps = {
   hqModelUrl: string
   autoRotate?: boolean
   rotationSpeed?: number
-}
-
-function tuneMaterials(root: THREE.Object3D, maxAnisotropy: number) {
-  root.traverse((obj) => {
-    const mesh = obj as THREE.Mesh
-    if (!mesh.isMesh) return
-    mesh.castShadow = true
-    mesh.receiveShadow = true
-
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-    materials.forEach((mat) => {
-      if (!(mat instanceof THREE.MeshStandardMaterial)) return
-      mat.side = THREE.DoubleSide
-      mat.metalness = 0
-      // Authored metallicRoughness map drives frost tips; keep a gentle env lift so
-      // warm-gold / teal rims catch trichomes without plastic specular.
-      mat.envMapIntensity = 0.78
-      for (const map of [mat.map, mat.normalMap, mat.roughnessMap]) {
-        if (!map) continue
-        map.anisotropy = maxAnisotropy
-        map.needsUpdate = true
-      }
-      mat.needsUpdate = true
-    })
-  })
+  /** Mobile / reduced GPU tier for detail instance counts. */
+  reducedEffects?: boolean
 }
 
 function ExternalBud({
   modelUrl,
   autoRotate = false,
   rotationSpeed = 0.12,
+  reducedEffects = false,
   visible = true,
   onReady,
 }: {
   modelUrl: string
   autoRotate?: boolean
   rotationSpeed?: number
+  reducedEffects?: boolean
   visible?: boolean
   /** Fired once materials are tuned and GPU textures/programs are warmed. */
   onReady?: () => void
@@ -77,7 +61,7 @@ function ExternalBud({
 
   useLayoutEffect(() => {
     const maxAnisotropy = Math.min(gl.capabilities.getMaxAnisotropy(), 8)
-    tuneMaterials(cloned, maxAnisotropy)
+    upgradeBudMaterials(cloned, maxAnisotropy)
 
     // Upload textures + compile programs while still hidden so the reveal
     // frame never shows an untextured / unlit mesh flash.
@@ -103,6 +87,8 @@ function ExternalBud({
       readySent.current = true
       onReady?.()
     }
+
+    return () => disposeUpgradedBudMaterials(cloned)
   }, [camera, cloned, gl, onReady, scene])
 
   useFrame((_, delta) => {
@@ -119,6 +105,7 @@ function ExternalBud({
       dispose={null}
     >
       <primitive object={cloned} />
+      <BudDetailLayers budRoot={cloned} reducedEffects={reducedEffects} />
     </group>
   )
 }
@@ -195,6 +182,7 @@ export function BudModel({
   hqModelUrl,
   autoRotate = false,
   rotationSpeed = 0.12,
+  reducedEffects = false,
 }: BudModelProps) {
   const [hqUrl, setHqUrl] = useState<string | null>(null)
   const [hqVisible, setHqVisible] = useState(false)
@@ -248,6 +236,7 @@ export function BudModel({
               modelUrl={BUD_FAST_URL}
               autoRotate={autoRotate}
               rotationSpeed={rotationSpeed}
+              reducedEffects={reducedEffects}
             />
           </Suspense>
         </ModelErrorBoundary>
@@ -260,6 +249,7 @@ export function BudModel({
               modelUrl={hqUrl}
               autoRotate={autoRotate}
               rotationSpeed={rotationSpeed}
+              reducedEffects={reducedEffects}
               visible={hqVisible}
               onReady={handleHqPainted}
             />
