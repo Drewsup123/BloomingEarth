@@ -31,8 +31,10 @@
 .craft__sticky {
   position: sticky;
   top: 0;
+  /* Prefer dvh (stable across mobile chrome) with svh/vh fallbacks */
+  height: 100vh;
   height: 100svh;
-  min-height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   /* Transparent — loupe portal reveals the fixed 3D bud outside the lens */
   background: transparent;

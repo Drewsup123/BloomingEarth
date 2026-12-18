@@ -41,23 +41,55 @@ function ExternalBud({
   autoRotate = false,
   rotationSpeed = 0.12,
   reducedEffects = false,
+  visible = true,
+  onReady,
 }: {
   modelUrl: string
   autoRotate?: boolean
   rotationSpeed?: number
   reducedEffects?: boolean
+  visible?: boolean
+  /** Fired once materials are tuned and GPU textures/programs are warmed. */
+  onReady?: () => void
 }) {
   const group = useRef<THREE.Group>(null)
-  const { gl } = useThree()
+  const { gl, camera, scene } = useThree()
+  const readySent = useRef(false)
   // Pass Draco path string so decoding uses local `/draco/` (not the Google CDN).
-  const { scene } = useGLTF(modelUrl, DRACO_DECODER_PATH, false)
-  const cloned = useMemo(() => scene.clone(true), [scene])
+  const { scene: gltfScene } = useGLTF(modelUrl, DRACO_DECODER_PATH, false)
+  const cloned = useMemo(() => gltfScene.clone(true), [gltfScene])
 
   useLayoutEffect(() => {
     const maxAnisotropy = Math.min(gl.capabilities.getMaxAnisotropy(), 8)
     upgradeBudMaterials(cloned, maxAnisotropy)
+
+    // Upload textures + compile programs while still hidden so the reveal
+    // frame never shows an untextured / unlit mesh flash.
+    cloned.traverse((obj) => {
+      const mesh = obj as THREE.Mesh
+      if (!mesh.isMesh) return
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      for (const mat of materials) {
+        if (!(mat instanceof THREE.MeshStandardMaterial)) continue
+        for (const map of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap]) {
+          if (map) gl.initTexture(map)
+        }
+      }
+    })
+
+    try {
+      gl.compile(scene, camera)
+    } catch {
+      /* compile is best-effort on some WebGL contexts */
+    }
+
+    if (!readySent.current) {
+      readySent.current = true
+      onReady?.()
+    }
+
     return () => disposeUpgradedBudMaterials(cloned)
-  }, [cloned, gl])
+  }, [camera, cloned, gl, onReady, scene])
 
   useFrame((_, delta) => {
     if (!autoRotate || !group.current) return
@@ -65,7 +97,13 @@ function ExternalBud({
   })
 
   return (
-    <group ref={group} scale={BUD_BASE_SCALE} rotation={BUD_BASE_ROTATION} dispose={null}>
+    <group
+      ref={group}
+      scale={BUD_BASE_SCALE}
+      rotation={BUD_BASE_ROTATION}
+      visible={visible}
+      dispose={null}
+    >
       <primitive object={cloned} />
       <BudDetailLayers budRoot={cloned} reducedEffects={reducedEffects} />
     </group>
@@ -146,20 +184,43 @@ export function BudModel({
   rotationSpeed = 0.12,
   reducedEffects = false,
 }: BudModelProps) {
-  const [activeUrl, setActiveUrl] = useState(BUD_FAST_URL)
+  const [hqUrl, setHqUrl] = useState<string | null>(null)
+  const [hqVisible, setHqVisible] = useState(false)
   const hqReadyRef = useRef(false)
 
-  const handleHqReady = (url: string) => {
+  const handleHqCached = (url: string) => {
     if (hqReadyRef.current) return
     hqReadyRef.current = true
-    setActiveUrl(url)
+    setHqUrl(url)
   }
 
-  // Free the fast GLB once HQ is mounted (identical bbox → no jump).
+  const handleHqPainted = () => {
+    // Reveal HQ only after materials/textures are ready; keep fast mesh
+    // rendered in the same commit so there is never a blank frame.
+    setHqVisible(true)
+  }
+
+  // Free the fast GLB only after its mesh has unmounted (HQ already showing).
   useEffect(() => {
-    if (activeUrl === BUD_FAST_URL) return
-    useGLTF.clear(BUD_FAST_URL)
-  }, [activeUrl])
+    if (!hqVisible) return
+    let frames = 0
+    let raf = 0
+    let cancelled = false
+    const tick = () => {
+      if (cancelled) return
+      frames += 1
+      if (frames < 3) {
+        raf = requestAnimationFrame(tick)
+        return
+      }
+      useGLTF.clear(BUD_FAST_URL)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(raf)
+    }
+  }, [hqVisible])
 
   const fallback = (
     <ProceduralBud autoRotate={autoRotate} rotationSpeed={rotationSpeed} />
@@ -167,20 +228,39 @@ export function BudModel({
 
   return (
     <>
-      <ModelErrorBoundary resetKey={activeUrl} fallback={fallback}>
-        <Suspense fallback={fallback}>
-          <ExternalBud
-            modelUrl={activeUrl}
-            autoRotate={autoRotate}
-            rotationSpeed={rotationSpeed}
-            reducedEffects={reducedEffects}
-          />
-        </Suspense>
-      </ModelErrorBoundary>
-      {activeUrl === BUD_FAST_URL && (
+      {/* Keep fast mesh mounted until HQ is visible — same-commit handoff */}
+      {!hqVisible && (
+        <ModelErrorBoundary resetKey={BUD_FAST_URL} fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <ExternalBud
+              modelUrl={BUD_FAST_URL}
+              autoRotate={autoRotate}
+              rotationSpeed={rotationSpeed}
+              reducedEffects={reducedEffects}
+            />
+          </Suspense>
+        </ModelErrorBoundary>
+      )}
+
+      {hqUrl && (
+        <ModelErrorBoundary resetKey={hqUrl} fallback={hqVisible ? fallback : null}>
+          <Suspense fallback={null}>
+            <ExternalBud
+              modelUrl={hqUrl}
+              autoRotate={autoRotate}
+              rotationSpeed={rotationSpeed}
+              reducedEffects={reducedEffects}
+              visible={hqVisible}
+              onReady={handleHqPainted}
+            />
+          </Suspense>
+        </ModelErrorBoundary>
+      )}
+
+      {!hqUrl && (
         <QuietLoadBoundary>
           <Suspense fallback={null}>
-            <HqBudLoader hqModelUrl={hqModelUrl} onReady={handleHqReady} />
+            <HqBudLoader hqModelUrl={hqModelUrl} onReady={handleHqCached} />
           </Suspense>
         </QuietLoadBoundary>
       )}

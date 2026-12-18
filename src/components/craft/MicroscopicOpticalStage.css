@@ -11,6 +11,8 @@
   /* Transparent so the fixed 3D bud shows outside the loupe circle */
   background: transparent;
   pointer-events: none;
+  /* Stable compositor layer — avoid mount/unmount flashes at p=0 / p=1 */
+  transform: translate3d(0, 0, 0);
 }
 
 .micro-stage.is-active .micro-stage__controls {
@@ -21,6 +23,11 @@
   position: absolute;
   inset: 0;
   background: #0a0c0a;
+  /* Continuous clip-path ramps only — no display/visibility toggles */
+  transform: translate3d(0, 0, 0);
+}
+
+.micro-stage.is-active .micro-stage__portal {
   will-change: clip-path;
 }
 
@@ -28,6 +35,9 @@
   position: absolute;
   inset: 0;
   transform-origin: 52% 46%;
+}
+
+.micro-stage.is-active .micro-stage__plates {
   will-change: transform;
 }
 
@@ -35,7 +45,8 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  will-change: opacity, transform;
+  /* Keep every plate in the layer tree; only opacity ramps */
+  transform: translate3d(0, 0, 0);
 }
 
 .micro-stage__image {
@@ -45,7 +56,6 @@
   object-position: 52% 42%;
   transform: scale(var(--plate-zoom, 1));
   transform-origin: 50% 45%;
-  will-change: transform;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -91,9 +101,12 @@
 .micro-stage__loupe {
   position: absolute;
   z-index: 3;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   border-radius: 50%;
   pointer-events: none;
+}
+
+.micro-stage.is-active .micro-stage__loupe {
   will-change: width, height, left, top, opacity;
 }
 
@@ -256,8 +269,8 @@
   padding: 0.28rem;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(201, 168, 108, 0.4);
-  background: rgba(10, 12, 10, 0.78);
-  backdrop-filter: blur(12px);
+  background: rgba(10, 12, 10, 0.88);
+  /* Avoid large backdrop-filter promotions that flash on mobile Safari scroll */
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
 }

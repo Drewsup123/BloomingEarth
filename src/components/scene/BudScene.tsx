@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { ContactShadows, Environment } from '@react-three/drei'
 import * as THREE from 'three'
@@ -27,12 +27,22 @@ export function BudScene({ hqModelUrl, reducedEffects = false }: BudSceneProps) 
   const group = useRef<THREE.Group>(null)
   const progress = useRef(0)
   const target = useRef(0)
+  const envIntensity = useRef(0)
+  const [envReady, setEnvReady] = useState(false)
 
   useEffect(() => {
     return subscribeScrollScene((state) => {
       target.current = state.progress
     })
   }, [])
+
+  useEffect(() => {
+    if (reducedEffects) return
+    // Delay Environment mount one frame so the first paint uses only the
+    // deterministic lights — then ramp intensity to avoid a lighting pop.
+    const id = requestAnimationFrame(() => setEnvReady(true))
+    return () => cancelAnimationFrame(id)
+  }, [reducedEffects])
 
   useFrame((state, delta) => {
     progress.current = THREE.MathUtils.damp(progress.current, target.current, 4, delta)
@@ -41,25 +51,27 @@ export function BudScene({ hqModelUrl, reducedEffects = false }: BudSceneProps) 
     const heroLift = 1 - smoothstep(0, 0.08, p)
     const storySpin = smoothstep(0.08, 0.42, p)
     const craftPush = smoothstep(0.42, 0.78, p)
-    const restHold = smoothstep(0.78, 1, p)
+    // Soft settle at craft entry — keep the bud fully framed (no 0.9 scale-down
+    // that shrank it during the Story→Craft handoff).
+    const craftSettle = smoothstep(0.78, 1, p)
 
     if (group.current) {
       const bob = Math.sin(state.clock.elapsedTime * 0.65) * 0.03 * (1 - craftPush)
       // Slightly less offset on reduced (mobile) so the bud stays in frame.
       const heroX = reducedEffects ? 0.42 : 0.68
       group.current.position.set(
-        lerp(heroX, 0.12, craftPush + restHold * 0.15),
+        lerp(heroX, 0.1, craftPush + craftSettle * 0.08),
         lerp(-0.1, -0.06, storySpin) + bob,
         lerp(0, 0.15, craftPush),
       )
       group.current.rotation.set(
         lerp(0.05, 0.18, craftPush),
-        lerp(0.2, 0.2 + Math.PI * 1.2, storySpin) + restHold * 0.12,
+        lerp(0.2, 0.2 + Math.PI * 1.2, storySpin) + craftSettle * 0.08,
         lerp(-0.05, 0.03, craftPush),
       )
       const scale =
         lerp(1, reducedEffects ? 1.28 : 1.38, craftPush) *
-        lerp(1, 0.9, restHold) *
+        lerp(1, 0.98, craftSettle) *
         lerp(0.9, 1, 1 - heroLift)
       group.current.scale.setScalar(scale)
     }
@@ -71,6 +83,12 @@ export function BudScene({ hqModelUrl, reducedEffects = false }: BudSceneProps) 
     // staying in the sharpest photogrammetry detail sweet spot.
     cam.position.z = lerp(reducedEffects ? 4.6 : 4.35, reducedEffects ? 1.95 : 1.7, craftPush)
     cam.lookAt(reducedEffects ? 0.2 : 0.32, 0.05, 0)
+
+    if (envReady && !reducedEffects) {
+      envIntensity.current = THREE.MathUtils.damp(envIntensity.current, 0.48, 2.2, delta)
+      // Drive intensity on the scene so we can ramp without React re-renders.
+      state.scene.environmentIntensity = envIntensity.current
+    }
   })
 
   return (
@@ -99,7 +117,9 @@ export function BudScene({ hqModelUrl, reducedEffects = false }: BudSceneProps) 
         color="#faf9f6"
       />
 
-      {!reducedEffects && <Environment preset="apartment" environmentIntensity={0.48} />}
+      {envReady && !reducedEffects && (
+        <Environment preset="apartment" environmentIntensity={0} />
+      )}
 
       <group ref={group}>
         <BudModel
