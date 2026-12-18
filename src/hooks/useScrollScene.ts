@@ -2,9 +2,13 @@ import { useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { setScrollSceneState } from '../components/scene/scrollProgress'
+import { framingSectionFromProgress } from './framingSection'
 import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
+
+// Mobile URL-bar show/hide must not reflow pin math mid-scroll (flash/jump).
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 /**
  * Maps scroll through Hero → Story → Craft into a 0–1 progress value
@@ -31,6 +35,8 @@ export function useScrollScene(): void {
 
     const ctx = gsap.context(() => {
       // 3D bud framing: Hero → Story → approach Craft pin.
+      // Keep section in hero|story|craft only — never `rest` here, or the
+      // fixed canvas dims before the loupe exists (blank gap).
       ScrollTrigger.create({
         trigger: story,
         start: 'top bottom',
@@ -39,9 +45,10 @@ export function useScrollScene(): void {
         scrub: true,
         onUpdate: (self) => {
           const p = self.progress
-          const section =
-            p < 0.08 ? 'hero' : p < 0.55 ? 'story' : p < 0.95 ? 'craft' : 'rest'
-          setScrollSceneState({ progress: p, section })
+          setScrollSceneState({
+            progress: p,
+            section: framingSectionFromProgress(p),
+          })
         },
       })
 
@@ -65,6 +72,8 @@ export function useScrollScene(): void {
         },
       })
 
+      // Only Strains+ dims the 3D canvas — after the loupe has contracted
+      // and the bud is already framed behind it.
       ScrollTrigger.create({
         trigger: strains,
         start: 'top center',
@@ -79,7 +88,20 @@ export function useScrollScene(): void {
 
     ScrollTrigger.refresh()
 
+    // Debounced refresh for desktop resize / orientation change only.
+    // ignoreMobileResize already suppresses URL-bar viewport thrash.
+    let refreshTimer = 0
+    const scheduleRefresh = () => {
+      window.clearTimeout(refreshTimer)
+      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 180)
+    }
+    window.addEventListener('orientationchange', scheduleRefresh)
+    window.addEventListener('resize', scheduleRefresh)
+
     return () => {
+      window.clearTimeout(refreshTimer)
+      window.removeEventListener('orientationchange', scheduleRefresh)
+      window.removeEventListener('resize', scheduleRefresh)
       ctx.revert()
     }
   }, [reducedMotion])

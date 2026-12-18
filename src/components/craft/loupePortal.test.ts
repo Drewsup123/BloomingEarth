@@ -68,6 +68,28 @@ describe('plate helpers', () => {
     expect(plateWeightsFromPortal(0.1)).toEqual([1, 0, 0])
   })
 
+  it('never reveals the dark portal fill during plate crossfades', () => {
+    for (let p = 0.38; p <= 0.82; p += 0.01) {
+      const w = plateWeightsFromPortal(Number(p.toFixed(2)))
+      // Stacked crossfade: at least one plate stays fully opaque underneath.
+      expect(Math.max(w[0], w[1], w[2])).toBe(1)
+    }
+  })
+
+  it('fades the incoming plate on top while the outgoing stays opaque', () => {
+    const mid4080 = plateWeightsFromPortal(0.52)
+    expect(mid4080[0]).toBe(1)
+    expect(mid4080[1]).toBeGreaterThan(0)
+    expect(mid4080[1]).toBeLessThan(1)
+    expect(mid4080[2]).toBe(0)
+
+    const mid80120 = plateWeightsFromPortal(0.67)
+    expect(mid80120[0]).toBe(0)
+    expect(mid80120[1]).toBe(1)
+    expect(mid80120[2]).toBeGreaterThan(0)
+    expect(mid80120[2]).toBeLessThan(1)
+  })
+
   it('exposes chip scroll targets inside phase 3', () => {
     expect(PORTAL_SCROLL_TARGETS[0]).toBeGreaterThanOrEqual(0.38)
     expect(PORTAL_SCROLL_TARGETS[0]).toBeLessThan(0.52)
