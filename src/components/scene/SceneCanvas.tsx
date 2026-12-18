@@ -3,6 +3,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useWebGLSupport } from '../../hooks/useWebGLSupport'
 import { withBase } from '../../lib/withBase'
+import { preloadMicroPlates } from '../craft/preloadMicroPlates'
 import { subscribeScrollScene } from './scrollProgress'
 import './SceneCanvas.css'
 
@@ -29,8 +30,13 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
 
   useEffect(() => {
     // Dynamic import keeps three/drei out of the initial JS bundle while still
-    // warming GLB + local Draco caches behind the age gate.
-    void import('./preloadBudModels').then((mod) => mod.preloadBudModels())
+    // warming fast + HQ GLB and local Draco caches behind the age gate.
+    void import('./preloadBudModels').then((mod) => mod.preloadBudModels(isMobile))
+  }, [isMobile])
+
+  useEffect(() => {
+    // Tiny WebP plates — warm after mount so Craft feels instantaneous.
+    preloadMicroPlates()
   }, [])
 
   useEffect(() => {
@@ -41,6 +47,7 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
 
   useEffect(() => {
     return subscribeScrollScene((state) => {
+      // Keep the 3D bud fully visible under the loupe portal; only dim for Strains+.
       setDimmed(state.section === 'rest')
     })
   }, [])
@@ -49,15 +56,8 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
 
   if (useFallback) {
     return (
-      <div
-        className={`scene-canvas scene-canvas--fallback ${dimClass}`}
-        aria-hidden="true"
-      >
-        <img
-          src={HERO_POSTER_URL}
-          alt=""
-          className="scene-canvas__poster"
-        />
+      <div className={`scene-canvas scene-canvas--fallback ${dimClass}`} aria-hidden="true">
+        <img src={HERO_POSTER_URL} alt="" className="scene-canvas__poster" />
         <div className="scene-canvas__vignette" />
       </div>
     )
@@ -68,7 +68,7 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
   }
 
   return (
-    <div className={`scene-canvas ${dimClass}`} aria-hidden="true">
+    <div className={`scene-canvas ${dimClass}`} aria-hidden="true" data-testid="scene-canvas">
       <Suspense
         fallback={
           <img
@@ -78,11 +78,7 @@ export function SceneCanvas({ eager = true }: SceneCanvasProps) {
           />
         }
       >
-        <LiveCanvas
-          isMobile={isMobile}
-          reducedEffects={isMobile}
-          dprCap={isMobile ? 1.25 : 1.75}
-        />
+        <LiveCanvas isMobile={isMobile} reducedEffects={isMobile} dprCap={2} />
       </Suspense>
     </div>
   )

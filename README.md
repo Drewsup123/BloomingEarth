@@ -60,12 +60,13 @@ On first visit, a full-screen self-attestation asks whether the visitor is 21 or
 
 ## 3D bud model
 
-Production photogrammetry GLBs ship in `public/models/`:
+Production photogrammetry GLBs ship in `public/models/` (identical bbox for seamless LOD swap):
 
-- `bud-desktop.glb` (~4.9 MB, Draco + 2048 WebP maps)
-- `bud-mobile.glb` (~1.3 MB, Draco + 1024 WebP maps)
+- `bud-fast.glb` (~1.64 MB, ~70k tris, 1K WebP) — instant first paint
+- `bud-hq-mobile.glb` (~5.33 MB, ~213k tris, 2K diffuse/normal + 1K roughness)
+- `bud-hq-desktop.glb` (~10.94 MB, ~213k tris, 4K diffuse/normal + 2K roughness)
 
-`src/components/scene/modelConfig.ts` selects desktop vs mobile (`< 768px` or coarse pointer). Draco WASM/JS decoders are vendored at `public/draco/` and wired through `useGLTF` with a `withBase('/draco/')` path so decoding works under subpath deploys and does not depend on a CDN.
+`src/components/scene/modelConfig.ts` + `BudModel.tsx` load `bud-fast` first, then silently upgrade to mobile or desktop HQ (`< 768px` or coarse pointer → mobile HQ). Draco WASM/JS decoders are vendored at `public/draco/` and wired through `useGLTF` with a `withBase('/draco/')` path so decoding works under subpath deploys and does not depend on a CDN.
 
 The procedural bud in `ProceduralBud.tsx` is only a Suspense / load-error fallback.
 

@@ -1,14 +1,17 @@
 import { useGLTF } from '@react-three/drei'
 import {
-  BUD_DESKTOP_URL,
-  BUD_MOBILE_URL,
+  BUD_FAST_URL,
   DRACO_DECODER_PATH,
+  resolveHqBudModelUrl,
 } from './modelConfig'
 
 useGLTF.setDecoderPath(DRACO_DECODER_PATH)
 
-/** Warm the GLB + Draco decoder caches (safe to call while the age gate is open). */
-export function preloadBudModels() {
-  useGLTF.preload(BUD_DESKTOP_URL, DRACO_DECODER_PATH, false)
-  useGLTF.preload(BUD_MOBILE_URL, DRACO_DECODER_PATH, false)
+/**
+ * Warm the fast GLB (+ matching HQ) and Draco decoder caches.
+ * Safe to call while the age gate is open so first paint stays instant.
+ */
+export function preloadBudModels(isMobile = false) {
+  useGLTF.preload(BUD_FAST_URL, DRACO_DECODER_PATH, false)
+  useGLTF.preload(resolveHqBudModelUrl(isMobile), DRACO_DECODER_PATH, false)
 }

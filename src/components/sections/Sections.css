@@ -1,12 +1,10 @@
-.story,
-.craft {
+.story {
   min-height: 100vh;
   display: flex;
   align-items: center;
 }
 
-.story__inner,
-.craft__inner {
+.story__inner {
   width: min(100%, 34rem);
   margin-left: 0;
   padding: var(--space-6);
@@ -17,6 +15,27 @@
     rgba(8, 10, 9, 0.55)
   );
   border-left: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+/* Tall optical track — sticky microscope viewport scrolls through 40×→120× */
+.section.craft {
+  padding: 0;
+  min-height: 0;
+}
+
+.craft__track {
+  position: relative;
+  height: 280vh;
+}
+
+.craft__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 100vh;
+  overflow: hidden;
+  /* Transparent — loupe portal reveals the fixed 3D bud outside the lens */
+  background: transparent;
 }
 
 .story__copy {
@@ -122,8 +141,7 @@
 }
 
 @media (max-width: 720px) {
-  .story__inner,
-  .craft__inner {
+  .story__inner {
     width: 100%;
     margin-top: 42vh;
     background: linear-gradient(
@@ -134,5 +152,9 @@
     );
     border-left: 0;
     border-top: 1px solid rgba(212, 175, 55, 0.18);
+  }
+
+  .craft__track {
+    height: 300vh;
   }
 }
