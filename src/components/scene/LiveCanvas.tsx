@@ -14,6 +14,9 @@ export function LiveCanvas({
   isMobile = false,
 }: LiveCanvasProps) {
   const hqModelUrl = resolveHqBudModelUrl(isMobile)
+  // Match BudScene's first hero frame so mount does not lerp-snap from a
+  // mismatched default camera (visible as a 1-frame jump / flash).
+  const heroZ = reducedEffects ? 4.6 : 4.35
 
   return (
     <Canvas
@@ -24,7 +27,7 @@ export function LiveCanvas({
         alpha: true,
         powerPreference: reducedEffects ? 'low-power' : 'high-performance',
       }}
-      camera={{ position: [0.2, 0.35, 4.2], fov: 40, near: 0.1, far: 50 }}
+      camera={{ position: [0.15, 0.32, heroZ], fov: 40, near: 0.1, far: 50 }}
       style={{ width: '100%', height: '100%' }}
     >
       <BudScene hqModelUrl={hqModelUrl} reducedEffects={reducedEffects} />

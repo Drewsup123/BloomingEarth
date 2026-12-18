@@ -131,6 +131,8 @@ export function MicroscopicOpticalStage() {
                   alt=""
                   draggable={false}
                   decoding="async"
+                  loading="eager"
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
                   className="micro-stage__image"
                 />
               </div>

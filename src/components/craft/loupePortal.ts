@@ -64,18 +64,30 @@ export function plateIndexFromPortal(p: number): number {
   return 2
 }
 
+/**
+ * Stacked plate opacities for 40× → 80× → 120×.
+ *
+ * Underlying plate stays at opacity 1 while the incoming plate fades 0 → 1
+ * on top. Normalized crossfades (both ~0.5) were leaking the dark `#0a0c0a`
+ * portal fill and reading as a black flash between magnification bands.
+ */
 export function plateWeightsFromPortal(p: number): [number, number, number] {
   // During glide/expand, only 40× is inside the loupe.
   if (p < 0.38) return [1, 0, 0]
   if (p >= 0.82) return [0, 0, 1]
 
-  const centers = [0.45, 0.595, 0.745]
-  const weights = centers.map((center) => {
-    const d = Math.abs(p - center)
-    return Math.max(0, 1 - d / 0.16)
-  }) as [number, number, number]
-  const sum = weights[0] + weights[1] + weights[2] || 1
-  return [weights[0] / sum, weights[1] / sum, weights[2] / sum]
+  // Soft handoff windows centered on the band boundaries (0.52 / 0.67).
+  const to80 = clamp01((p - 0.48) / 0.08)
+  const to120 = clamp01((p - 0.63) / 0.08)
+
+  if (to120 > 0) {
+    // 80× holds at 1 underneath until 120× fully covers, then drops out.
+    return [0, to120 < 1 ? 1 : 0, to120]
+  }
+  if (to80 > 0) {
+    return [to80 < 1 ? 1 : 0, to80, 0]
+  }
+  return [1, 0, 0]
 }
 
 export function plateZoomsFromWeights(
